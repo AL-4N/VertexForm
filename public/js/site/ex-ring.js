@@ -115,7 +115,7 @@ export function mountExerciseRing(section = document.getElementById("exercises")
       const y = z * Math.sin(TILT), zz = z * Math.cos(TILT);
       const near = (z / R + 1) / 2;                     // 0 at the back, 1 at the front
       item.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${zz.toFixed(1)}px)`;
-      item.style.opacity = (0.12 + 0.88 * near * near).toFixed(3);   // the back of the ring fades behind the heading
+      item.style.opacity = (0.03 + 0.97 * near * near * near).toFixed(3);   // the back of the ring fades behind the heading
       item.classList.toggle("back", near < 0.35);
       if (z > best) { best = z; front = i; }
     });

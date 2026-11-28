@@ -218,7 +218,7 @@ export function mountScenes() {
       head.style.visibility = k >= 1 ? "hidden" : "";
       // The stage waits, dimmed, behind it: opacity on its few layers, not an
       // inherited variable (that made the browser restyle the whole stage each frame).
-      const dim = (1 - 0.9 * (1 - smooth(0.05, 1, k))).toFixed(3);
+      const dim = smooth(0.12, 0.9, k).toFixed(3);
       if (dim !== head.dataset.dim) { head.dataset.dim = dim; for (const c of head.parentElement.children) if (c !== head) c.style.opacity = dim === "1.000" ? "" : dim; }
     }
 

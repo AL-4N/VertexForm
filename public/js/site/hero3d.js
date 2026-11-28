@@ -114,6 +114,7 @@ export async function mountHero3d(root) {
     const set = (v) => {
       const s = Math.round(v);
       card.score.textContent = String(s);
+      card.score.classList.remove("waiting");
       card.letter.textContent = gradeLetter(s);
       card.score.style.color = gradeColor(s);
       card.marker.style.left = `${clamp(s, 0, 100)}%`;
@@ -133,6 +134,7 @@ export async function mountHero3d(root) {
   function clearScore() {
     st.count?.();
     card.score.textContent = "–";
+    card.score.classList.add("waiting");
     card.letter.textContent = "";
     card.score.style.color = "var(--text-faint)";      // waiting for the next rep's grade, not a score
     card.marker.style.left = "0%";

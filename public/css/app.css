@@ -1285,3 +1285,12 @@ p { text-wrap: pretty; }
   .t3-label.in .t3-work { transition-delay: .26s; }
   .t3-label.in .t3-status { transition-delay: .4s, .4s; }
 }
+
+/* Screen titles as statements (wide screens): big, heavy, left-aligned
+   beside the back button, like the homepage's headings. Phones keep the
+   compact centred title above. */
+@media (min-width: 481px) {
+  .screen:not(#screen-menu) .app-header h1 { flex: 1; text-align: left; margin-left: .6rem; font-size: clamp(1.9rem, 3.4vw, 3.1rem); font-weight: 700; letter-spacing: -.05em; line-height: 1; }
+  .screen:not(#screen-menu) .app-header:has(> div > .sub) h1 { margin-left: 0; }
+  .screen:not(#screen-menu) .app-header .sub { font-size: .92rem; margin-top: .45rem; }
+}

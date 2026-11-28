@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.21.0 — 2026-11-28
+
+### A bolder look
+- Headings across the homepage are now set at display size, two to three
+  times larger, so each section reads as one confident statement.
+- The page has a fine film grain and darker edges, and the smoke behind
+  the text is quieter, so the words and the figure stand out crisply.
+- The story and skill-path title cards now stand on a clean screen instead
+  of over a faint ghost of what comes next.
+- The figure beside the questions stays white at rest and warms to green
+  as it squats, the exercise ring's back cards fade away behind its heading,
+  and the hero's score waits as a small dash instead of a grey bar.
+- In the trainer, each screen's title is now set large beside its back button.
+
 ## 2.20.0 — 2026-11-28
 
 ### The trainer's screens arrive properly

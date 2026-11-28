@@ -25,6 +25,7 @@ import { useStage } from "./stage.js";
 import { loadClips, frameAt, angle3, clamp, smooth } from "../figures/scene3d.js";
 import { GlowStick } from "../figures/glow.js";
 import { gradeColor } from "../grade.js";
+import { mixColor } from "../figures/scene3d.js";
 import { reducedMotion } from "../ui/motion.js";
 
 const DEG = Math.PI / 180;
@@ -137,7 +138,7 @@ export async function mountStageBody() {
       camera.setViewOffset(w, h, w * (0.5 - room[st.key].at), h / 2 - centreY, w, h);
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
-      figure.update(P, gradeColor(depth * 100), camera, { grow, fade });
+      figure.update(P, mixColor("#eef1fb", gradeColor(70 + depth * 30), Math.min(1, depth * 1.4)), camera, { grow, fade });
 
       // The angle tag rides the measured joint once the figure is whole.
       if (grow >= 1 && fade >= 1) {

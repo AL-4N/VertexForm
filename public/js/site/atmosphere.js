@@ -72,7 +72,20 @@ void main() {
   gl_FragColor = vec4(col * a, a);
 }`;
 
-const BLIT = `varying vec2 vUv; uniform sampler2D tMap; void main() { gl_FragColor = texture2D(tMap, vUv); }`;
+// The smoke, scaled up to the screen, with a vignette (the edges fall into
+// the dark) and a fine static film grain: the texture of a lit physical
+// space instead of flat navy. Drawn in this pass, which runs anyway, so it
+// costs no extra layer while the page scrolls.
+const BLIT = `varying vec2 vUv; uniform sampler2D tMap; uniform vec2 uRes;
+  float hash(vec2 p) { p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
+  void main() {
+    vec4 c = texture2D(tMap, vUv);
+    vec2 q = (vUv - 0.5) * vec2(uRes.x / max(uRes.y, 1.0), 1.0);
+    float v = smoothstep(0.42, 1.05, length(q) * 1.1) * 0.55;
+    c = vec4(c.rgb * (1.0 - v), c.a + v * (1.0 - c.a));
+    float n = hash(floor(gl_FragCoord.xy)) - 0.5, s = abs(n) * 0.075;
+    gl_FragColor = vec4(c.rgb * (1.0 - s) + (n > 0.0 ? s : 0.0), c.a * (1.0 - s) + s);
+  }`;
 
 export function mountAtmosphere() {
   return useStage((ctx) => {
@@ -89,7 +102,7 @@ export function mountAtmosphere() {
     const smokeScene = new THREE.Scene(); smokeScene.add(smoke);
     const rt = new THREE.WebGLRenderTarget(64, 64, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
     const blit = new THREE.Mesh(quad, new THREE.ShaderMaterial({
-      uniforms: { tMap: { value: rt.texture } }, vertexShader: VERT, fragmentShader: BLIT,
+      uniforms: { tMap: { value: rt.texture }, uRes: { value: new THREE.Vector2(1, 1) } }, vertexShader: VERT, fragmentShader: BLIT,
       transparent: true, premultipliedAlpha: true, depthTest: false, depthWrite: false,
     }));
     const blitScene = new THREE.Scene(); blitScene.add(blit);
@@ -118,6 +131,7 @@ export function mountAtmosphere() {
         rt.setSize(Math.max(64, Math.round(w * SCALE)), Math.max(64, Math.round(h * SCALE)));
         u.uAspect.value.set(w / Math.max(1, h), 1);
         rect = canvas.getBoundingClientRect();
+        blit.material.uniforms.uRes.value.set(w, h);
         ink?.resize(w, h);
         lastSmoke = -1;
       }
@@ -133,7 +147,7 @@ export function mountAtmosphere() {
       // Brightest over the hero, still clearly there behind the sections.
       const hero = s.sections.hero;
       const inHero = hero ? 1 - Math.min(1, Math.max(0, (s.y - hero.top) / Math.max(1, hero.height))) : 0;
-      u.uIntensity.value = 0.72 + 0.28 * inHero;
+      u.uIntensity.value = 0.42 + 0.58 * inHero;
       u.uDrift.value = (s.y / Math.max(1, s.vh)) * 0.22;           // scrolling moves you through it
       // The light sits on the hero figure (the middle of the hero) and leaves with it.
       if (hero) u.uFocus.value.set(0.5, 1 - (hero.top - s.y + hero.height * 0.5) / Math.max(1, s.vh));

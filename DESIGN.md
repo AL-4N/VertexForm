@@ -71,6 +71,11 @@ its exact colour):
   with the go gradient; the primary is solid paper at rest. Danger
   buttons fill coral. (A scanning beam with rolling letters was tried in
   Nov 2026 and dropped: the owner prefers this fill.)
+- Texture: a fine static film grain and a vignette (the edges fall into
+  the dark) over the whole page, drawn in the atmosphere's last pass
+  (`site/atmosphere.js`), so they cost nothing while scrolling. The smoke
+  is brightest over the hero and quiet behind words (Nov 2026: the haze
+  behind every section made nothing crisp).
 - Tones: sections alternate the two navies (`--ink`, `--ink-2`), and the
   page glides from one to the other as you scroll (`site/tones.js`, a fixed
   `body::before` layer fading in and out).
@@ -80,7 +85,7 @@ its exact colour):
 
 | Role | Face | Notes |
 |---|---|---|
-| Display | Unbounded 500–800 | section headings in two weights (the fact 700, the rest 500 and dim, `-.045em`), the hero's "every rep" 800, h3 and names at 600. Big and confident, like the instrument it sits in |
+| Display | Unbounded 500–800 | section headings in two weights (the fact 700, the rest 500 and dim, `-.055em`), the hero's "every rep" 800, h3 and names at 600. At display scale: `--display-xl` (up to 7.4rem, about 6.8vw) for full-width statements, `--display-l` (up to 4.8rem) for a heading beside something (the coach's cues, the Form Lab, the exercise ring); line height .92, at most 13 to 14 characters a line. The heading is the picture (Nov 2026: at 3.5rem the page looked like a template) |
 | Body | Instrument Sans 400–700 | everything else |
 | Measurements | system mono (`--mono`) | angles, times, readouts, rail labels. Tabular numbers |
 | Coach notes | system handwriting (`--hand`) | only for the coach's notes on figures |

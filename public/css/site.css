@@ -400,10 +400,10 @@ body::after {
 
 .hero h1 { margin: 0 0 1.2rem; text-wrap: balance; }
 .hero h1 span { display: block; }
-.h1-a, .h1-c { font-size: clamp(1.45rem, 2.3vw, 2.15rem); font-weight: 500; letter-spacing: -.03em; line-height: 1.15; }
+.h1-a, .h1-c { font-size: clamp(1.5rem, 2.6vw, 2.6rem); font-weight: 500; letter-spacing: -.035em; line-height: 1.1; }
 .h1-a { color: var(--text-dim); }
 .h1-c { color: var(--text-faint); }
-.h1-b { font-size: clamp(3rem, 6vw, 6.4rem); white-space: nowrap; font-weight: 800; letter-spacing: -.06em; line-height: .9; margin: .04em 0 .08em; }
+.h1-b { font-size: clamp(3.2rem, 7.3vw, 8.6rem); white-space: nowrap; font-weight: 800; letter-spacing: -.065em; line-height: .86; margin: .02em 0 .06em -.04em; }
 .lede { color: var(--text-dim); font-size: clamp(.96rem, 1.1vw, 1.02rem); max-width: 54ch; }
 
 /* The score, big, in its grade colour. */
@@ -560,8 +560,14 @@ body::after {
 
 /* ── Sections ────────────────────────────────────────── */
 .section { padding: clamp(4rem, 9vw, 7rem) 0; }
-.section-head { max-width: 60ch; margin-bottom: clamp(2rem, 4vw, 3rem); }
-.section-head h2 { font-size: clamp(2rem, 4.2vw, 3.5rem); line-height: 1.04; margin-bottom: 1rem; }
+/* Section statements at display scale: the heading is the picture. Two
+   sizes: full-width statements (--display-xl) and headings beside something
+   (--display-l: the coach's cues, the Form Lab, the exercise ring). */
+:root { --display-xl: clamp(2.05rem, 6.8vw, 7.4rem); --display-l: clamp(1.95rem, 4.4vw, 4.8rem); }
+.section-head { max-width: none; margin-bottom: clamp(2rem, 4vw, 3rem); }
+.section-head h2 { font-size: var(--display-xl); line-height: .92; margin-bottom: 1.4rem; max-width: 13ch; text-wrap: balance; }
+.section-head p { max-width: 58ch; font-size: clamp(1.02rem, 1.15vw, 1.14rem); line-height: 1.6; }
+.coach-grid .section-head h2, #lab .section-head h2, .ring-on .ex-ring-centre .section-head h2 { font-size: var(--display-l); max-width: 14ch; }
 .section-head p { color: var(--text-dim); font-size: 1.06rem; }
 
 .tag { display: inline-block; font-size: .76rem; font-weight: 700; padding: .28rem .65rem; border-radius: 999px; background: var(--surface-2); color: var(--text-dim); box-shadow: inset 0 0 0 1px var(--line-2); }
@@ -1093,7 +1099,7 @@ h1, h2, h3 { text-wrap: balance; }
 p, li, dd { text-wrap: pretty; }
 .hero h1, .cta-band h2 { letter-spacing: -.035em; font-weight: 500; }
 /* Section headings in two weights, like the hero: the fact heavy, the rest of the sentence light and dim. */
-.section-head h2 { letter-spacing: -.045em; font-weight: 700; }
+.section-head h2 { letter-spacing: -.055em; font-weight: 700; }
 .section-head h2 .dim { font-weight: 500; }
 /* Two-tone headings: the fact in white, the rest of the sentence in grey. */
 h1 .dim, h2 .dim { color: var(--text-faint); }
@@ -1448,3 +1454,15 @@ html.booting .boot-word b, .boot.closing .boot-word b { animation: boot-rise .95
 .scenes main > section.scene-plain[data-scene="after"] .scene-fit > * { opacity: 0; transition: opacity .45s var(--ease-in-cubic) .15s; }
 .scenes main > section.scene-pinned :is(.ex-ring, .ex-ring-read, .ex-ring-hint, .story-pin > *, .paths-pin > *) { transition: opacity .5s var(--ease-out-cubic); }
 .scenes main > section.scene-pinned[data-scene="after"] :is(.ex-ring, .ex-ring-read, .ex-ring-hint, .story-pin > :not(.scene-title), .paths-pin > :not(.scene-title)) { opacity: 0 !important; transition: opacity .45s var(--ease-in-cubic) .15s; }
+
+/* ── Appearance pass (Nov 2026) ── */
+/* The hero's score while it waits for a rep: a small dim dash, not a glowing bar. */
+.hero-read .score-num.waiting { font-size: clamp(1.8rem, 2.6vw, 2.4rem); text-shadow: none; opacity: .5; }
+/* The ring's heading stays clear of the cards behind it. */
+.ring-on .ex-ring-centre { width: min(820px, 62vw); }
+/* (Film grain and the vignette are drawn in the atmosphere's last pass, js/site/atmosphere.js.) */
+/* Story and skill-path title cards stand on a clean screen (the stage waits
+   hidden behind, scenes.js), so no backdrop pool is needed. */
+.scene-title { background: none; }
+.scene-title { width: min(1200px, 86vw) !important; }
+.scene-title h2 { font-size: clamp(2.2rem, 6vw, 6.6rem); max-width: none; }
