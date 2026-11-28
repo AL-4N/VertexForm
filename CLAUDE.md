@@ -34,7 +34,7 @@ How it looks, sounds and reads (colours, type, figures, motion, writing rules):
 - A `Session` starts unarmed (countdown / auto-start): it tracks, calibrates and reports `ready`, but counts nothing until `arm()`.
 - Settings: `config.js` DEFAULTS → `ui/settings.js` (`cfg`, `setCfg`); controls bind declaratively with `data-setting` / `data-toggle`.
 - Storage: one localStorage key (`workout-analyzer:v1`, name kept for old data), versioned (`VERSION` + `migrate()` in `storage.js`). Add fields with a migration + `tests/storage.test.mjs` case.
-- Screens switch with `showScreen(id)` (View Transitions blur-fade; focus moves to the new screen's heading).
+- Screens switch with `showScreen(id)`: `ui/screen-fx.js` holds the old screen in place (`.leaving`, fixed) while the new one opens from the pressed button, then animates the header and each screen's pieces (`PIECES`); focus moves to the new screen's heading. Titles get split into letters (`.hc`, aria-label keeps the text).
 - The service worker is registered only by the trainer (see the note in `js/site/main.js`).
 
 ## Motion libraries (homepage)

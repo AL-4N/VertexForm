@@ -1264,3 +1264,24 @@ p { text-wrap: pretty; }
 }
 @keyframes ch-rise { from { transform: translateY(110%); } }
 @keyframes ch-rise-line { from { opacity: 0; transform: translateY(10px); } }
+
+/* Screen changes (js/ui/screen-fx.js): the old screen is held in place and
+   sinks back under the new one, which sits above it while it opens. */
+.screen.leaving { display: block; position: fixed; margin: 0; z-index: 0; pointer-events: none; }
+.screen.entering { position: relative; z-index: 1; }
+.app-header::after { transform-origin: left center; }
+/* A title's letters rise from their word's mask. */
+.app-header h1 .hw { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
+.app-header h1 .hc { display: inline-block; }
+.mt-pop { transform-box: fill-box; transform-origin: 50% 100%; }
+
+/* 3D tree labels (tree3d.js): the box wipes open from its leader's side as
+   the name rises, instead of an empty box first. */
+@media (prefers-reduced-motion: no-preference) {
+  .t3-label { clip-path: inset(0 100% 0 0 round 9px); transition: opacity .35s var(--ease-out-cubic), scale .35s var(--ease-out-cubic), clip-path .45s var(--ease-out-quart), box-shadow .2s, translate .35s var(--ease-out-cubic); }
+  .t3-label.left { clip-path: inset(0 0 0 100% round 9px); }
+  .t3-label.in { clip-path: inset(0 0 0 0 round 9px); }
+  .t3-label.in .ch { transition-delay: calc(.08s + var(--i) * 20ms); }
+  .t3-label.in .t3-work { transition-delay: .26s; }
+  .t3-label.in .t3-status { transition-delay: .4s, .4s; }
+}

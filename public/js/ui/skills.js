@@ -21,6 +21,7 @@ import { store } from "../storage.js";
 import { skillPath } from "../skills.js";
 import { miniTree, tiersOf, avgPos } from "./mini-tree.js";
 import { $, showScreen } from "./components.js";
+import { enterScreen } from "./screen-fx.js";
 import { renderPictos } from "../figures/pictos.js";
 
 // The tree in 3D (tree3d.js, Three.js) on wide screens with motion; the
@@ -88,57 +89,73 @@ export function renderSkills(train) {
  * back button, detail panel) lays out around it, and the tree blooms.
  * Reduced motion: the tree just opens.
  */
-let zooming = false;
+let zooming = false, holdTree = false;
 async function zoomIntoTree(card, id) {
   if (zooming) return;
   if (reducedMotion() || !document.body.animate) { openTree(id); return; }
   zooming = true;
   const map = card.querySelector(".path-map");
-  const m = map.getBoundingClientRect(), c = card.getBoundingClientRect();
-  const box = document.createElement("div");
-  box.className = "tree-zoom";
-  box.setAttribute("aria-hidden", "true");
-  box.innerHTML = `<span class="path-map">${map.innerHTML}</span>`;
-  document.body.appendChild(box);
-  const mini = box.firstElementChild;
+  const m = map.getBoundingClientRect();
   const list = $("#screen-skills");
-  const at = (r, radius) => ({ left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, borderRadius: radius });
-  const over = { left: c.left - 8, top: c.top - 8, width: c.width + 16, height: c.height + 16 };
-  const POP = CURVE.outBackSoft, TRAVEL = CURVE.inOutCubic;
-  let fade;
+  const cards = [...list.querySelectorAll(".path-card")];
+  const c0 = card.getBoundingClientRect(), cx = c0.left + c0.width / 2, cy = c0.top + c0.height / 2;
+  let box;
   try {
-    // 1. The box appears on the card; the other cards fade away behind it.
-    mini.animate([{ transform: "scale(1)" }, { transform: "scale(1.35)" }], { duration: 380, easing: POP, fill: "forwards" });
-    fade = list.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 120, easing: CURVE.outQuad, fill: "forwards" });
-    await box.animate([at(m, "6px"), at(over, "18px")], { duration: 380, easing: POP, fill: "forwards" }).finished;
-    await new Promise((r) => setTimeout(r, 90));
-
-    // 2. Lay the tree screen out unseen, find where its panel goes, fly there.
+    // Lay the tree screen out unseen, so the move goes exactly to its panel.
+    // The 3D tree is mounted held: it starts growing as the move lands.
+    // The path list stays where it is (pinned) while its cards part.
+    const lr = list.getBoundingClientRect();
+    holdTree = true;
     openTree(id, null, { grow: false });
+    holdTree = false;
+    list.classList.add("leaving");
+    Object.assign(list.style, { top: `${lr.top}px`, left: `${lr.left}px`, width: `${lr.width}px` });
     const screen = $("#screen-skilltree"), panel = screen.querySelector(".tree-scroll");
     screen.style.visibility = "hidden";
-    const target = panel.getBoundingClientRect();
-    const radius = getComputedStyle(panel).borderRadius;
-    mini.animate([{ transform: "scale(1.35)", opacity: 1 }, { transform: "scale(2.2)", opacity: 0 }], { duration: 520, easing: TRAVEL, fill: "forwards" });
-    // Motion blur peaks at the fastest point of the flight, and the box glows green on the way.
-    box.animate([{ filter: "blur(0)", boxShadow: "0 30px 80px -20px rgba(0,0,0,.7)" },
-      { filter: "blur(7px)", boxShadow: "0 0 70px 6px rgba(46,229,157,.35)", offset: 0.5 },
-      { filter: "blur(0)", boxShadow: "0 0 0 0 rgba(46,229,157,0)" }], { duration: 720, easing: CURVE.inOutSine });
-    await box.animate([at(over, "18px"), at(target, radius)], { duration: 720, easing: TRAVEL, fill: "forwards" }).finished;
+    const t = panel.getBoundingClientRect(), radius = parseFloat(getComputedStyle(panel).borderRadius) || 14;
+    // The panel itself (drafting grid, frame), fixed where it will be, opened
+    // out of the little map by a clip: one move, no layout per frame.
+    box = document.createElement("div");
+    box.className = "tree-zoom";
+    box.setAttribute("aria-hidden", "true");
+    Object.assign(box.style, { left: `${t.left}px`, top: `${t.top}px`, width: `${t.width}px`, height: `${t.height}px`, borderRadius: `${radius}px` });
+    box.innerHTML = `<span class="path-map">${map.innerHTML}</span>`;
+    document.body.appendChild(box);
+    const mini = box.firstElementChild;
+    const inset = (r, rad) => `inset(${r.top - t.top}px ${t.right - r.right}px ${t.bottom - r.bottom}px ${r.left - t.left}px round ${rad}px)`;
+    // The little tree starts where it was on the card and grows with the
+    // panel, toward where the 3D tree stands, fading as that takes over.
+    const s0 = m.width / Math.max(1, mini.offsetWidth), s1 = Math.min(t.width, t.height) / Math.max(1, mini.offsetHeight) * 0.9;
+    const mx = m.left + m.width / 2 - (t.left + t.width / 2), my = m.top + m.height / 2 - (t.top + t.height / 2);
+    const D = 820;
+    // The other cards part away from the one you pressed and fade.
+    cards.forEach((c) => {
+      if (c === card) { c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, delay: 120, easing: CURVE.outCubic, fill: "forwards" }); return; }
+      const r = c.getBoundingClientRect(), dx = r.left + r.width / 2 - cx, dy = r.top + r.height / 2 - cy, d = Math.hypot(dx, dy) || 1;
+      c.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${(dx / d) * 90}px, ${(dy / d) * 70}px) scale(.92)`, opacity: 0 }],
+        { duration: 520, delay: Math.min(160, d / 6), easing: CURVE.inCubic, fill: "forwards" });
+    });
+    list.querySelector(".app-header")?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: CURVE.outCubic, fill: "forwards" });
+    box.animate([{ clipPath: inset(m, 6), boxShadow: "0 0 0 0 rgba(46,229,157,0)" }, { boxShadow: "0 0 60px 2px rgba(46,229,157,.25)", offset: 0.55 }, { clipPath: inset(t, radius), boxShadow: "0 0 0 0 rgba(46,229,157,0)" }],
+      { duration: D, easing: CURVE.inOutCubic, fill: "forwards" });
+    await mini.animate([{ transform: `translate(${mx}px, ${my}px) scale(${s0})`, opacity: 1 }, { opacity: 1, offset: 0.8 }, { transform: `translate(0, 0) scale(${s1})`, opacity: 0 }],
+      { duration: D, easing: CURVE.inOutCubic, fill: "forwards" }).finished;
 
-    // 3. The real panel takes over where the box landed; the rest lays out
-    //    around it, and the tree grows and blooms.
+    // Landed: the real screen takes over where the panel is, the tree grows,
+    // and the header and the skill panel assemble round it (screen-fx.js).
     screen.style.visibility = "";
-    const around = [...screen.querySelectorAll(".app-header > *"), screen.querySelector(".tree-detail")].filter(Boolean);
-    around.forEach((el, k) => el.animate(
-      [{ opacity: 0, transform: "translateY(22px)" }, { opacity: 1, transform: "none" }],
-      { duration: 520, delay: 60 + k * 70, easing: CURVE.outCubic, fill: "backwards" }));
-    grow = true;
-    drawEdges();
-    await box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: CURVE.outQuad, fill: "forwards" }).finished;
+    tree3d?.play?.();
+    if (!tree3d) { grow = true; drawEdges(); }
+    enterScreen(screen, { dir: "forward", from: null, open: false });
+    await box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: CURVE.outQuad, fill: "forwards" }).finished;
   } finally {
-    box.remove();
-    fade?.cancel();
+    box?.remove();
+    holdTree = false;
+    list.classList.remove("leaving");
+    list.style.top = list.style.left = list.style.width = "";
+    tree3d?.play?.();
+    cards.forEach((c) => c.getAnimations().forEach((a) => a.cancel()));
+    list.querySelector(".app-header")?.getAnimations().forEach((a) => a.cancel());
     $("#screen-skilltree").style.visibility = "";
     zooming = false;
     if (!$("#screen-skilltree").classList.contains("active")) openTree(id);
@@ -216,7 +233,7 @@ function drawTree() {
     const mount = () => {
       if (!tree3dMod) { drawTree2d(); requestAnimationFrame(drawEdges); return; }
       try {
-        tree3d = tree3dMod.mountTree3d(host, { path: current, stepOf, selected, labelFor: label3d, intro: true });
+        tree3d = tree3dMod.mountTree3d(host, { path: current, stepOf, selected, labelFor: label3d, intro: true, hold: holdTree });
         renderPictos(host);
       } catch (err) { console.warn("3D tree failed, showing the flat one:", err); tree3dMod = false; drawTree2d(); requestAnimationFrame(drawEdges); return; }
     };

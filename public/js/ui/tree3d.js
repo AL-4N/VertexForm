@@ -30,7 +30,7 @@ import { tiersOf, avgPos } from "./mini-tree.js";
 const TAU = Math.PI * 2;
 const Y0 = 0.95, DY = 0.78;                 // height of the first tier, and between tiers
 const AUTO = 0.07, IDLE = 3500;             // rad/s on its own; ms after a touch before it turns again
-const COL = { wood: 0x6e6555, woodDim: 0x4a4d63, green: 0x2ee59d, amber: 0xffbe3d, paper: 0xeef1fb, rimDim: 0x7d86a8, leaf: 0x2c9a62, line: 0x2e3a63 };
+const COL = { wood: 0x6e6555, woodDim: 0x5f6788, green: 0x2ee59d, amber: 0xffbe3d, paper: 0xeef1fb, rimDim: 0x7d86a8, leaf: 0x2c9a62, line: 0x2e3a63 };
 
 let renderer = null, canvas = null, glowTex = null;
 function getRenderer() {
@@ -347,7 +347,7 @@ function leafGeometry() {
  * host: an empty, sized element. labelFor(step, { ghost }) returns the
  * button for a skill (it must carry data-skill). Returns { select(id), destroy() }.
  */
-export function mountTree3d(host, { path, stepOf, selected = null, labelFor, intro = true }) {
+export function mountTree3d(host, { path, stepOf, selected = null, labelFor, intro = true, hold = false }) {
   const T = THREE, R = getRenderer();
   const ac = new AbortController(), sig = { signal: ac.signal };
   host.classList.add("is-3d");
@@ -407,8 +407,9 @@ export function mountTree3d(host, { path, stepOf, selected = null, labelFor, int
     branches.push(b);
     return b;
   };
-  const TRUNK_END = 0.6;
-  const tierStart = (tier) => 0.45 + (tier - 1) * 0.42;
+  // About two seconds from the ground to the last flower.
+  const TRUNK_END = 0.42;
+  const tierStart = (tier) => 0.3 + (tier - 1) * 0.3;
   const roots = L.rows[0].map((s) => L.nodes.get(s.id));
   const nodeAt = new Map();     // id -> time it appears
   if (roots.length === 1) {
@@ -431,7 +432,7 @@ export function mountTree3d(host, { path, stepOf, selected = null, labelFor, int
   for (const s of path.steps) {
     const c = L.nodes.get(s.id);
     if (c.tier === 1) continue;
-    const st = tierStart(c.tier), dur = 0.55;
+    const st = tierStart(c.tier), dur = 0.42;
     for (const q of s.requires) {
       const parent = L.nodes.get(q);
       if (!parent) continue;
@@ -601,7 +602,7 @@ export function mountTree3d(host, { path, stepOf, selected = null, labelFor, int
     const dt = st.last ? Math.min(0.05, (now - st.last) / 1000) : 1 / 60;
     st.last = now;
     const growing = st.t < introLen;
-    if (growing) st.t += dt;
+    if (growing && !st.held) st.t += dt;      // held: waits, unseen, until play() (the zoom in skills.js lands)
 
     // Turning: on its own when idle, coasting after a drag, easing to a picked skill.
     const idle = !st.hover && !st.drag && now > st.hold;
@@ -627,7 +628,7 @@ export function mountTree3d(host, { path, stepOf, selected = null, labelFor, int
     if (growing || !setLeaves.done) { setLeaves(t); setLeaves.done = !growing; }
 
     // Camera: cranes up from the roots while the tree grows.
-    const c = intro ? ease(Math.min(1, t / 2.6)) : 1;
+    const c = intro ? ease(Math.min(1, t / 1.9)) : 1;
     const el = -0.04 + 0.2 * c, d = st.dist * (0.78 + 0.22 * c), ty = L.top * (0.28 + 0.2 * c) + 0.12;
     cam.position.set(0, ty + Math.sin(el) * d, Math.cos(el) * d);
     cam.lookAt(0, ty, 0);
@@ -665,12 +666,15 @@ export function mountTree3d(host, { path, stepOf, selected = null, labelFor, int
   }
   function kick() { if (st.visible && !st.raf && !document.hidden && !ac.signal.aborted) st.raf = requestAnimationFrame(frame); }
 
+  st.held = hold && intro;
   fit();
   if (selected) select(selected, { turn: !intro });
   kick();
 
   return {
     select,
+    /** Start the growth (when mounted with hold). */
+    play() { if (st.held) { st.held = false; st.last = 0; kick(); } },
     destroy() {
       ac.abort();
       cancelAnimationFrame(st.raf);

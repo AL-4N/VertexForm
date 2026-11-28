@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.20.0 — 2026-11-28
+
+### The trainer's screens arrive properly
+- Opening Skill path, Workouts, History or Settings no longer flashes an
+  empty screen: the old one sinks back while the new one opens out of the
+  button you pressed, then its title rises in letter by letter, the
+  coloured rule draws across, and its own parts come in: the skill-path
+  cards deal in and grow their trees, workout steps slide in, and settings
+  rows cascade.
+- Opening a skill tree is one smooth move from its card into the tree,
+  which now grows from the ground to its flowers in about two seconds.
+  Branches you haven't reached are easier to see, and skill labels open
+  with their text instead of appearing empty first.
+
 ## 2.19.0 — 2026-11-26
 
 ### Words that leave and arrive

@@ -207,11 +207,13 @@ The stick figures (`js/figures/`) are the main visual. Keep them consistent:
   - **Path cards show their tree in small** (`miniTree` in `ui/skills.js`):
     trunk, branches and the same blossoms, buds and twigs as the full tree.
   - **A path card zooms into its tree** (`zoomIntoTree` in `ui/skills.js`):
-    a box with the card's little tree lifts off the card and grows to
-    cover it (a small overshoot) while the other cards fade, then expands
-    and travels to exactly where the tree's panel sits on the tree screen
-    (slow off the mark, settling in). It hands over to the real panel, the
-    rest of the screen lays out around it, and the tree blooms. Use this
+    one continuous move (0.82 s, in-out cubic): the tree's panel opens out
+    of the card's little map by a clip while the little tree grows with it
+    toward where the 3D tree stands and fades as that takes over; the other
+    cards part away from the one you pressed. The 3D tree is mounted held
+    and starts growing as the move lands (`play()`), while the header and
+    the skill panel assemble round it. (Nov 2026: it used to stop on the
+    card for half a second and fly with a blur.) Use this
     for any card that opens a screen of its own: the card becomes the
     thing it opens.
   - **The exercise picker is an instrument** (`ui/menu.js`), not a list of
@@ -293,13 +295,15 @@ The stick figures (`js/figures/`) are the main visual. Keep them consistent:
     branches you've earned, so the tree leafs out as you unlock; roots and
     a protractor ring on the drafting floor. Opening it grows the trunk,
     then each tier, each flower opening as its branch arrives, while the
-    camera cranes up from the roots. Each skill has a label pinned by a
+    camera cranes up from the roots, about two seconds from the ground to
+    the last flower. Each skill has a label pinned by a
     leader line: its name, **the workout that trains it** ("Push-up × 15 ·
     avg 90+", with that exercise's figure in the status colour) and its
     status. As a label arrives its leader draws out, the name's letters
     rise one by one from their word's mask, the workout line wipes in and
     the status follows; the panel's heading rises letter by letter each
-    time a skill is picked. It turns slowly; drag to turn it, pointing at
+    time a skill is picked; a label's box wipes open from its leader as
+    its name rises, rather than showing empty first. It turns slowly; drag to turn it, pointing at
     a label stops it, and picking a skill swings it to the front and
     lights its branches down to the trunk. Labels on the far side dim and
     can't be clicked. Narrow screens, reduced motion or no WebGL keep the
@@ -432,6 +436,18 @@ The stick figures (`js/figures/`) are the main visual. Keep them consistent:
   hero while it fades as the hero's figure assembles under it. The
   wordmark's letters fly off.
   At least 2.5 s, at most 5 s; it waits for the hero's 3D and the fonts.
+- **Trainer screens change without an empty frame** (`ui/screen-fx.js`,
+  called by `showScreen`): the old screen is held where it was and sinks
+  back (forward: up and smaller; back: to the right) while the new one
+  opens out of the button you pressed on a solid backdrop (or slides in
+  from the left, going back). Then the header assembles: the back button
+  slides in with a motion blur, the title's letters rise from their mask,
+  the header buttons pop in, the grade-scale rule draws left to right.
+  Then each screen's own pieces: the skill-path cards deal in (a slight
+  tip settling) and grow their little trees (the wood draws up from the
+  ground, the flowers and buds pop); workout steps slide in one after
+  another; settings cards rise and their rows cascade; History keeps its
+  flip board; the tree's skill panel comes in from the right.
 - **Things grow out of what you clicked** (`ui/popup.js`): exercise-card
   popups, the trainer's confirms and onboarding (the page behind blurs and
   dims; closing runs back into the trigger); trainer screens grow out of

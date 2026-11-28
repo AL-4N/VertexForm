@@ -4,6 +4,7 @@ import { CURVE } from "./ease.js";
 import { askPopup, growFrom } from "./popup.js";
 import { gradeVar } from "../geometry.js";
 import { slide, tween, EASE } from "./motion.js";
+import { holdLeaving, releaseLeaving, enterScreen } from "./screen-fx.js";
 
 export const $  = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -25,6 +26,10 @@ document.addEventListener("click", (e) => {
 export function showScreen(id, { focus = null, dir = "forward", grow = true } = {}) {
   const next = document.getElementById(`screen-${id}`);
   const current = $(".screen.active");
+  releaseLeaving();
+  // The old screen is held where it was and sinks back under the new one
+  // (screen-fx.js), so there's never an empty frame between them.
+  if (next && current && current !== next && grow) holdLeaving(current, { dir });
   $$(".screen").forEach((s) => s.classList.toggle("active", s === next));
   window.scrollTo(0, 0);
   const target = (focus && $(focus)) || next?.querySelector("h1, h2");
@@ -33,14 +38,14 @@ export function showScreen(id, { focus = null, dir = "forward", grow = true } = 
     target.focus({ preventScroll: true });
   }
   if (next && current && current !== next && grow) {
-    // Forward: the screen grows out of the button or card you pressed (or
+    // Forward: the screen opens out of the button or card you pressed (or
     // out of the middle when nothing was pressed, like results after a set).
-    // Back: it slides in from the left with a motion blur.
-    if (dir === "back") slide(next, { from: [-64, 0], to: [0, 0], opacity: [0, 1], duration: 380, ease: EASE.out, strength: 1.1 });
-    else {
-      const recent = pressed && performance.now() - pressed.at < 700 ? pressed.rect : null;
-      growFrom(next, recent, { items: [...next.children].slice(0, 8), wash: true });
-    }
+    // Back: it slides in from the left with a motion blur. Then its header
+    // assembles and its own pieces come in (screen-fx.js).
+    const recent = pressed && performance.now() - pressed.at < 700 ? pressed.rect : null;
+    next.classList.add("entering");
+    setTimeout(() => next.classList.remove("entering"), 700);
+    enterScreen(next, { dir, from: dir === "back" ? null : recent });
     pressed = null;
   }
 }
