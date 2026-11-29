@@ -82,7 +82,7 @@ export async function mountHero3d(root) {
     glCanvas.className = top.className = "hero-layer";
     glCanvas.setAttribute("aria-hidden", "true"); top.setAttribute("aria-hidden", "true");
     canvas.after(glCanvas, top);
-    gl = new GLFigure(glCanvas);
+    gl = new GLFigure(glCanvas, { stage: !reduced });
     marks = new Scene(top, { ring: 0.8, maxDpr: 1.25 });
     hero.classList.add("hero-gl");
     if (reduced) draw();

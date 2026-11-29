@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.22.0 — 2026-11-28
+
+### Real 3D depth
+- The figure at the top now stands in a lit space: a cone of light falls
+  on it from above, dust drifts through the light, its glow spills softly
+  into the dark, and it's reflected faintly in a glossy floor.
+- Behind the whole page there's now a field of tracking points and distant
+  figures made of points, as if other people were being measured. As you
+  scroll you move forward through it, and it shifts as you move the pointer.
+
 ## 2.21.0 — 2026-11-28
 
 ### A bolder look

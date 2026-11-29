@@ -388,6 +388,20 @@ The stick figures (`js/figures/`) are the main visual. Keep them consistent:
   light-painting of its path. Additive, so it reads on the dark page. (A
   realistic MakeHuman mannequin was tried in Nov 2026 and dropped: the
   owner prefers the stick figure.)
+- **The hero is a lit set** (`figures/light-stage.js`, via `GLFigure` with
+  `{ stage: true }`): a cone of light falls from above onto the figure in
+  its live colour, dust drifts up through it, the figure is mirrored as a
+  short faint smear in a glossy floor, and the whole render blooms (its
+  light spills softly into the dark: two blurred levels added back, written
+  in plain Three.js, no post-processing library). A machine that can't keep
+  up for about two seconds loses the bloom and keeps the rest.
+- **The page has depth** (`site/depth-field.js`, on the stage after the
+  smoke): a tunnel of faint tracking points and, at middle distance, six
+  stick figures made of 33 points standing along the way, as if other
+  people were being measured. The camera flies forward through it as you
+  scroll (the page scrolls in) and leans toward the pointer. Points fade
+  in out of the distance and out as they near; sparse in the middle where
+  the words are. Wide screens; still with reduced motion.
 - **The hero is an instrument** (wide screens, `index.html` + `site.css`):
   full screen, the figure in the middle on its protractor floor, a horizon
   line through it carrying live readings in mono (points, the measured

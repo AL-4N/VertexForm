@@ -91,7 +91,8 @@ document.addEventListener("DOMContentLoaded", () => {
   if (new URLSearchParams(location.search).has("stage")) import("./stage-placeholder.js").then((m) => m.mountStagePlaceholder());
   // The space the page sits in (atmosphere.js), and the figure beside the
   // questions and the closing band (stage-body.js, wide screens).
-  import("./atmosphere.js").then((m) => m.mountAtmosphere());
+  // The depth field draws after the smoke: it asks for the stage after the atmosphere does.
+  import("./atmosphere.js").then((m) => m.mountAtmosphere()).then(() => import("./depth-field.js")).then((m) => m.mountDepthField());
   import("./stage-body.js").then((m) => m.mountStageBody());
 });
 // The service worker is registered by the trainer (js/main.js), not here: in
