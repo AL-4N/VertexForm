@@ -15,7 +15,7 @@
  */
 
 const SIM = 128;            // velocity and pressure grid (shorter side)
-const PRESSURE_ITERATIONS = 18;
+const PRESSURE_ITERATIONS = 8;     // the ink is thin and calm now: 8 solver passes look the same as 18 and cost half
 const CURL = 10;            // vorticity: gentle eddies, not a churn
 const VELOCITY_FADE = 0.7, DYE_FADE = 1.9, PRESSURE_KEEP = 0.8;    // trails clear in about a second
 

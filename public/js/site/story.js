@@ -17,6 +17,7 @@
  * stays as it is and none of this runs.
  */
 
+import { onScroll, track } from "./scroll-progress.js";
 import { gradeColor, gradeLetter } from "../grade.js";
 import { slide, EASE, reducedMotion } from "../ui/motion.js";
 import { smooth as smoothScroll } from "./smooth.js";
@@ -181,10 +182,10 @@ export async function mountStory(section) {
     if (st.visible) st.raf = requestAnimationFrame(tick);
     else st.last = 0;
   }
-  // With GSAP, ScrollTrigger tracks how far through the story you are (it
-  // also hears Lenis's smoothed scrolling); without it, measure it here.
-  const { ScrollTrigger } = window;
-  const trigger = ScrollTrigger?.create({ trigger: story, start: "top top", end: "bottom bottom", onUpdate: (s) => { st.p = s.progress; } }) ?? null;
+  // How far through the story you are, from the one scroll measure
+  // (scroll-progress.js: no layout read per frame; it hears Lenis too).
+  track(story, "story");
+  const trigger = onScroll((s) => { const b = s.sections.story; if (b) st.p = b.inside; });
 
   new IntersectionObserver(([e]) => {
     st.visible = e.isIntersecting;

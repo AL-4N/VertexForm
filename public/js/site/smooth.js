@@ -20,7 +20,8 @@ export function mountSmooth() {
   const { gsap, ScrollTrigger } = window;
   lenis = new window.Lenis({ lerp: 0.15, smoothWheel: true, autoRaf: !gsap });   // 0.15: glides, but keeps up with the hand
   if (gsap && ScrollTrigger) {
-    lenis.on("scroll", ScrollTrigger.update);
+    // (ScrollTrigger isn't fed the scroll any more: nothing uses it, and its
+    // update read the page mid-frame, forcing a style recompute each time.)
     // First in GSAP's frame (prioritize), before it draws the scroll-linked
     // tweens: moving the page after those style writes made the browser
     // recompute every style first, twice a frame (Lenis, then ScrollTrigger).

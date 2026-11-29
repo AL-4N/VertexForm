@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.22.1 — 2026-11-28
+
+### Smoother frames
+- Scrolling the homepage is smoother, especially on slower computers: the
+  page no longer re-measures itself while you scroll, sections off the
+  screen are skipped until you reach them, and the ink behind the page does
+  half the work for the same look.
+
 ## 2.22.0 — 2026-11-28
 
 ### Real 3D depth

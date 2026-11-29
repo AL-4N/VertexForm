@@ -247,10 +247,14 @@ export class Scene {
     ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
   }
 
+  /** Set the canvas font only when it changes: each assignment makes the
+   *  browser resolve the font, which recomputed the page's styles mid-frame. */
+  font(f) { if (this._font !== f || this.ctx.__w !== this.canvas.width) { this.ctx.font = f; this._font = f; this.ctx.__w = this.canvas.width; } }
+
   label(x, y, text, { color = C.text, box = true, size = 12, alpha = 1 } = {}) {
     const { ctx } = this;
     ctx.globalAlpha = alpha;
-    ctx.font = `600 ${size}px ${MONO}`;
+    this.font(`600 ${size}px ${MONO}`);
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     if (box) {
       const w = ctx.measureText(text).width + 12, h = size + 9;
@@ -464,7 +468,7 @@ export class Scene {
     const s = Math.min(cam.s, 1.1);                      // handwriting stays note-sized on big canvases
     const [tx, ty] = this.proj(cam, target);
     const size = Math.round(22 * s);
-    ctx.font = `600 ${size}px ${HAND}`;
+    this.font(`600 ${size}px ${HAND}`);
     const w = ctx.measureText(text).width;
     const nx = clamp(tx + side * 120 * s - (side < 0 ? w : 0), 12, this.w - w - 12), ny = clamp(ty - 120 * s, size + 8, this.h - 20);
     const pen = clamp(write / 0.7, 0, 1), arrow = clamp((write - 0.7) / 0.3, 0, 1);

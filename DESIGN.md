@@ -359,6 +359,11 @@ The stick figures (`js/figures/`) are the main visual. Keep them consistent:
   brightens while moving and dims at rest.
 - **Loops idle when nothing moves**: every per-frame loop on the homepage
   stops, or skips its writes, once its inputs stop changing.
+- **Smooth first**: a fast scroll through the whole homepage drops about one
+  frame in 660 on a normal machine (Nov 2026). Nothing reads the page's
+  layout while it scrolls (no ScrollTrigger; reveals use IntersectionObserver;
+  scroll effects write from the one scroll measure), off-screen plain scenes
+  are skipped by the browser, and the scene edges have no glow filter.
 - **One scroll measure** (`site/scroll-progress.js`): everything that moves
   with the scroll reads the same 0 to 1 numbers (overall, and per section),
   and the page is measured only when its layout changes, so scrolling never

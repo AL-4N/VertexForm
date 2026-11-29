@@ -23,6 +23,8 @@ import { reducedMotion } from "../ui/motion.js";
 import { gradeColor } from "../grade.js";
 import { scenesOn } from "./scenes.js";
 import { CURVE } from "../ui/ease.js";
+import { seen, seenBatch } from "./seen.js";
+import { onScroll, track } from "./scroll-progress.js";
 
 export function mountScrollFx() {
   const { gsap, ScrollTrigger, SplitText } = window;
@@ -46,10 +48,13 @@ export function mountScrollFx() {
   // style first, and with the scene transitions writing styles in the same
   // frame every read forced the whole page to recompute (fast scrolling
   // started a dozen at once and stuttered). A class change only writes.
+  // (Nothing here uses ScrollTrigger any more: its per-frame reads forced
+  // the page to recompute styles while scrolling. seen.js watches with an
+  // IntersectionObserver; scrubbed effects read scroll-progress.js.)
   const once = (el, start, fn) => {
     if (el.dataset.fxTrig) return;
     el.dataset.fxTrig = "1";
-    ScrollTrigger.create({ trigger: el, start, once: true, onEnter: fn });
+    seen(el, parseFloat(/top (\d+)%/.exec(start)?.[1] ?? 85) / 100, fn);
   };
   // Lit as you read: every word dim, then each one comes up to full in
   // turn, like a reading line moving through it.
@@ -88,11 +93,8 @@ export function mountScrollFx() {
   groups.forEach((sel) => {
     const items = gsap.utils.toArray(sel);
     if (!items.length) return;
-    ScrollTrigger.batch(items, {
-      start: "top 90%", once: true,
-      onEnter: (batch) => batch.forEach((el, k) => el.animate([{ transform: "translateY(28px)", opacity: 0 }, { transform: "none", opacity: 1 }],
-        { duration: 900, delay: k * 60, easing: CURVE.outExpo, fill: "backwards" })),
-    });
+    seenBatch(items, 0.9, (batch) => batch.forEach((el, k) => el.animate([{ transform: "translateY(28px)", opacity: 0 }, { transform: "none", opacity: 1 }],
+      { duration: 900, delay: k * 60, easing: CURVE.outExpo, fill: "backwards" })));
   });
 
   /* ── Setup plans draw themselves in ─────────────────── */
@@ -103,7 +105,7 @@ export function mountScrollFx() {
     const text = [...svg.querySelectorAll("text")];          // not every plan has labels
     strokes.forEach((s) => { s.setAttribute("pathLength", "1"); s.style.strokeDasharray = "1 1"; s.style.strokeDashoffset = "1"; });
     text.forEach((t) => { t.style.opacity = "0"; });
-    ScrollTrigger.create({ trigger: svg, start: "top 85%", once: true, onEnter: () => {
+    seen(svg, 0.85, () => {
       const runs = strokes.map((s, k) => s.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 900, delay: 250 + k * 90, easing: CURVE.inOutQuad, fill: "forwards" }));
       const words = text.map((t) => t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 250 + strokes.length * 90 + 600, easing: CURVE.outCubic, fill: "forwards" }));
       Promise.all([...runs, ...words].map((a) => a.finished)).then(() => {
@@ -111,62 +113,70 @@ export function mountScrollFx() {
         text.forEach((t) => { t.style.opacity = ""; });
         [...runs, ...words].forEach((a) => a.cancel());
       }, () => {});
-    } });
+    });
   });
 
-  /* ── Hero depth on the way out (wide screens: stacked on a phone, the
-     layers would slide over each other) ── */
+  /* ── Scroll-scrubbed effects, from the one scroll measure: writes only ── */
+  const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
   const hero = document.querySelector(".hero");
-  if (hero && matchMedia("(min-width: 1000px)").matches) {
-    const tl = gsap.timeline({ scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.6 } });
-    tl.to(".hero-copy", { yPercent: -18, opacity: 0.2, ease: "none" }, 0)
-      .to(".hero-scene", { yPercent: 12, scale: 0.94, opacity: 0.35, ease: "none" }, 0)
-      .to(".hero-side, .hero-read, .hero-depth, .hero-tag", { yPercent: -30, opacity: 0, ease: "none" }, 0);
-  }
+  const heroParts = matchMedia("(min-width: 1000px)").matches && hero ? [
+    [hero.querySelector(".hero-copy"), (p) => `translateY(${(-18 * p).toFixed(2)}%)`, (p) => 1 - 0.8 * p],
+    [hero.querySelector(".hero-scene"), (p) => `translateY(${(12 * p).toFixed(2)}%) scale(${(1 - 0.06 * p).toFixed(4)})`, (p) => 1 - 0.65 * p],
+    ...[...hero.querySelectorAll(".hero-side, .hero-read, .hero-depth, .hero-tag")].map((el) => [el, (p) => `translateY(${(-30 * p).toFixed(2)}%)`, (p) => 1 - p]),
+  ].filter(([el]) => el) : [];
+  const cue = document.querySelector(".hero-cue i");
+  const stages = [...document.querySelectorAll(".lab-stage")];
+  stages.forEach((el, i) => track(el, `lab-stage-${i}`));
+  const story = document.querySelector(".story:not([hidden])"), pin = story?.querySelector(".story-pin");
+  if (story) track(story, "story");
+  const mark = document.querySelector(".foot-mark span");
+  const last = new Map();
+  const write = (el, key, v) => { if (last.get(el + key) === v && last.has(el + key)) return; last.set(el + key, v); el.style[key] = v; };
+  onScroll((s) => {
+    const h = s.sections.hero;
+    if (h) {
+      // The hero's depth on the way out: the copy drifts up faster than the page, the scene sinks and fades.
+      const p = clamp01((s.y - h.top) / Math.max(1, h.height));
+      for (const [el, tf, op] of heroParts) { write(el, "transform", p ? tf(p) : ""); write(el, "opacity", p ? op(p).toFixed(3) : ""); }
+      // Its scroll cue empties as you leave.
+      if (cue) write(cue, "transform", `scaleY(${(1 - clamp01((s.y - h.top) / Math.max(1, h.height * 0.4))).toFixed(3)})`);
+    }
+    // Stages open out of a narrow frame as you reach them (top at 95% → 45% of the screen).
+    stages.forEach((el, i) => {
+      const b = s.sections[`lab-stage-${i}`];
+      if (!b) return;
+      const p = clamp01((s.y + s.vh * 0.95 - b.top) / (s.vh * 0.5)), q = 1 - p;
+      write(el, "clipPath", p >= 1 ? "" : `inset(${(14 * q).toFixed(2)}% ${(18 * q).toFixed(2)}% ${(14 * q).toFixed(2)}% ${(18 * q).toFixed(2)}% round ${(22 + 18 * q).toFixed(1)}px)`);
+    });
+    // The story hands over: its scene shrinks back and fades (its bottom at 100% → 55% of the screen).
+    const sb = s.sections.story;
+    if (sb && pin) {
+      const p = clamp01((s.y + s.vh - (sb.top + sb.height)) / (s.vh * 0.45));
+      write(pin, "transform", p ? `scale(${(1 - 0.07 * p).toFixed(4)})` : "");
+      write(pin, "opacity", p ? (1 - 0.75 * p).toFixed(3) : "");
+    }
+    // The footer wordmark rises out of the floor.
+    const f = s.sections.footer;
+    if (f && mark) {
+      const p = clamp01((s.y + s.vh - f.top) / Math.max(1, f.height));
+      write(mark, "transform", `translateY(${(70 * (1 - p)).toFixed(2)}%)`);
+      write(mark, "opacity", (0.2 + 0.8 * p).toFixed(3));
+    }
+  });
 
   /* ── Scores count up the scale as they come into view ──── */
   // The scoring test results and the example chips: each number climbs from
   // 0 to its score, taking every grade colour on the way (the trainer's
   // results do the same), a little after the one above it.
   const counted = (el) => el.querySelector("b") ?? el.querySelector("i") ?? el;
-  ScrollTrigger.batch("[data-score]", {
-    start: "top 92%", once: true,
-    onEnter: (batch) => batch.forEach((el, k) => {
+  seenBatch(document.querySelectorAll("[data-score]"), 0.92, (batch) => batch.forEach((el, k) => {
       const score = Number(el.dataset.score), out = counted(el), v = { n: 0 };
       gsap.to(v, { n: score, duration: 1.1, delay: k * 0.08, ease: "power2.out",
         onUpdate: () => { out.textContent = Math.round(v.n); el.style.setProperty("--c", gradeColor(v.n)); },
         onComplete: () => { out.textContent = score; el.style.setProperty("--c", gradeColor(score)); } });
-    }),
-  });
+    }));
   // The example chart's bars grow up from the floor, one after another.
-  ScrollTrigger.batch(".mock-chart span", {
-    start: "top 92%", once: true,
-    onEnter: (batch) => batch.forEach((el, k) => { el.style.transformOrigin = "50% 100%";
-      el.animate([{ transform: "scaleY(0)" }, { transform: "none" }], { duration: 900, delay: k * 90, easing: CURVE.outBackSoft, fill: "backwards" }); }),
-  });
+  seenBatch(document.querySelectorAll(".mock-chart span"), 0.92, (batch) => batch.forEach((el, k) => { el.style.transformOrigin = "50% 100%";
+    el.animate([{ transform: "scaleY(0)" }, { transform: "none" }], { duration: 900, delay: k * 90, easing: CURVE.outBackSoft, fill: "backwards" }); }));
 
-  /* ── Stages open out of a narrow frame as you reach them ─ */
-  for (const stage of document.querySelectorAll(".lab-stage")) {
-    gsap.fromTo(stage, { clipPath: "inset(14% 18% 14% 18% round 40px)" }, {
-      clipPath: "inset(0% 0% 0% 0% round 22px)", ease: "none",
-      scrollTrigger: { trigger: stage, start: "top 95%", end: "top 45%", scrub: 0.6 },
-    });
-  }
-
-  /* ── The story hands over: its scene shrinks back and fades ── */
-  const pin = document.querySelector(".story:not([hidden]) .story-pin");
-  if (pin) gsap.to(pin, { scale: 0.93, opacity: 0.25, ease: "none",
-    scrollTrigger: { trigger: ".story", start: "bottom 100%", end: "bottom 55%", scrub: 0.5 } });
-
-  /* ── The hero's scroll cue empties as you leave ─────────── */
-  const cue = document.querySelector(".hero-cue i");
-  if (cue) gsap.to(cue, { scaleY: 0, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "40% top", scrub: 0.3 } });
-
-  /* ── The footer wordmark rises out of the floor ───────── */
-  const mark = document.querySelector(".foot-mark span");
-  if (mark) gsap.fromTo(mark, { yPercent: 70, opacity: 0.2 }, { yPercent: 0, opacity: 1, ease: "none",
-    scrollTrigger: { trigger: ".foot", start: "top bottom", end: "bottom bottom", scrub: 0.5 } });
-
-  // Layout settles once fonts are in; measure again then.
-  document.fonts?.ready.then(() => ScrollTrigger.refresh());
 }

@@ -16,7 +16,7 @@
  * and old ones are deleted on activate. Updates are never stuck.
  */
 
-const VERSION = "55b22c5d87f8";
+const VERSION = "fe6e3af10858";
 const PRECACHE = [
   "./",
   "404.html",
@@ -126,6 +126,7 @@ const PRECACHE = [
   "js/site/scroll-fx.js",
   "js/site/scroll-progress.js",
   "js/site/sections.js",
+  "js/site/seen.js",
   "js/site/smooth.js",
   "js/site/stage-body.js",
   "js/site/stage-placeholder.js",

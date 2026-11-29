@@ -11,6 +11,7 @@
 import { reducedMotion } from "../ui/motion.js";
 import { CURVE } from "../ui/ease.js";
 import { scenesOn } from "./scenes.js";
+import { seen } from "./seen.js";
 
 const LABEL = { exercises: "Exercises", how: "How it works", lab: "Form Lab", coach: "Coaching", progress: "Training", paths: "Skill paths", setup: "Setup", faq: "Questions" };
 // What each rule reads on its right: counted from the page, [selector, one, many].
@@ -50,12 +51,11 @@ export function mountSectionIndex() {
     rules.push(el);
   }
 
-  const { gsap, ScrollTrigger } = window;
-  if (!gsap || !ScrollTrigger || reducedMotion()) return;
+  if (reducedMotion()) return;
   for (const el of rules) {
-    // The hairline draws across as the section comes up; the labels arrive with it.
-    gsap.fromTo(el.querySelector(".sec-rule-line"), { scaleX: 0 }, { scaleX: 1, ease: "none",
-      scrollTrigger: { trigger: el, start: "top 92%", end: "top 55%", scrub: 0.5 } });
+    // The hairline draws across as the section comes up (css/site.css .drawn); the labels arrive with it.
+    el.classList.add("undrawn");
+    seen(el, 0.92, () => el.classList.replace("undrawn", "drawn"));
     // The number and reading rise in; the name's letters follow one by one.
     // With scenes (scenes.js) they come in each time the scene lands and
     // lift out as it leaves, driven by its data-scene in css/site.css.
@@ -65,12 +65,12 @@ export function mountSectionIndex() {
     // starting mid-scroll forced a full style recompute; css/site.css .pre
     // holds them down until then.)
     el.classList.add("pre");
-    ScrollTrigger.create({ trigger: el, start: "top 88%", once: true, onEnter: () => {
+    seen(el, 0.88, () => {
       el.classList.remove("pre");
       el.querySelectorAll(".sec-rule-n, .sec-rule-read").forEach((s, k) => s.animate([{ transform: "translateY(100%)", opacity: 0 }, { transform: "none", opacity: 1 }],
         { duration: 800, delay: k * 80, easing: CURVE.outExpo, fill: "backwards" }));
       el.querySelectorAll(".sec-rule-name b").forEach((b, k) => b.animate([{ transform: "translateY(110%)" }, { transform: "none" }],
         { duration: 600, delay: 100 + k * 35, easing: CURVE.outExpo, fill: "backwards" }));
-    } });
+    });
   }
 }

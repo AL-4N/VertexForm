@@ -1357,7 +1357,7 @@ html.booting .boot::before, html.booting .boot::after, .boot.closing::before, .b
 
 /* The edge that rides a scene reveal (scenes.js makeEdge): the instrument's light. */
 .scene-edge { position: fixed; inset: 0; width: 100vw; height: 100svh; z-index: 30; pointer-events: none; overflow: visible; opacity: 0; }
-.scene-edge circle, .scene-edge line, .scene-edge path { fill: none; stroke: #c6ef4e; stroke-width: 1.5; filter: drop-shadow(0 0 6px rgba(198,239,78,.75)); }
+.scene-edge circle, .scene-edge line, .scene-edge path { fill: none; stroke: #d6f76a; stroke-width: 2; }   /* no glow filter: a full-screen drop-shadow repainted every frame of a reveal */
 .scene-edge .se-ticks { stroke-width: 9; stroke: rgba(198,239,78,.5); filter: none; }
 .scene-edge .se-arm2, .scene-edge .se-line { stroke: #eef1fb; }
 .scene-edge .se-arc { stroke-dasharray: 3 4; }
@@ -1466,3 +1466,13 @@ html.booting .boot-word b, .boot.closing .boot-word b { animation: boot-rise .95
 .scene-title { background: none; }
 .scene-title { width: min(1200px, 86vw) !important; }
 .scene-title h2 { font-size: clamp(2.2rem, 6vw, 6.6rem); max-width: none; }
+
+/* A section rule's hairline draws across once its section arrives (sections.js). */
+.sec-rule.undrawn .sec-rule-line { transform: scaleX(0); }
+.sec-rule.drawn .sec-rule-line { transform: scaleX(1); transition: transform 1.2s var(--ease-in-out-cubic) .1s; }
+
+/* Plain scenes off the screen are skipped by the browser (no layout, paint
+   or layering until they come near). Their height is fixed (150svh), so the
+   size they keep while skipped is exact and nothing below them moves. The
+   pinned sections grow after load, so they always render. */
+.scenes main > section.scene-plain { content-visibility: auto; contain-intrinsic-block-size: auto 150svh; }
