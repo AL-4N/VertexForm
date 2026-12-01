@@ -9,6 +9,7 @@ import { exerciseHistory, toCSV } from "../history.js";
 import { faultLabel } from "../coaching.js";
 import { $, confirmAction, toast } from "./components.js";
 import { gradeVar } from "../geometry.js";
+import { renderPictos } from "../figures/pictos.js";
 
 const ICON_TROPHY = `<svg class="ach-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3h8v4a4 4 0 0 1-8 0zM6 5H3.5a2.5 2.5 0 0 0 2.6 3M14 5h2.5a2.5 2.5 0 0 1-2.6 3M10 11v3M7 17h6M8 14h4v3H8z"/></svg>`;
 const ICON_LOCK = `<svg class="ach-icon" viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>`;
@@ -24,35 +25,50 @@ export function renderStats() {
   const host = $("#stats-wrap");
   const avg = globalAverage();
   const s = store.stats;
+  const total = s.totalReps ?? 0, good = s.goodReps ?? 0;
+  const tried = new Set(s.tried ?? []);
 
+  // The overview is a strip of readings across the top, like the hero's
+  // horizon: each a mono label over a big number, with its own small gauge.
   const overview = `
-    <div class="card">
+    <div class="card hist-overview">
       <h2 class="label">Overview</h2>
-      <div class="stat-card"><span>Global average</span>
-        <strong class="big-stat" style="color:${avg != null ? gradeVar(avg) : "inherit"}">${avg ?? "--"}</strong></div>
-      <div class="stat-card"><span>Total reps</span><strong class="big-stat">${s.totalReps ?? 0}</strong></div>
-      <div class="stat-card"><span>Good reps</span><strong class="big-stat">${s.goodReps ?? 0}</strong></div>
-      <div class="stat-card"><span>Exercises tried</span><strong class="big-stat">${new Set(s.tried ?? []).size}/${EXERCISES.length}</strong></div>
-      <div class="stat-card"><span>Sets saved</span><strong class="big-stat">${store.sessions.length}</strong></div>
+      <div class="readouts">
+        <div class="ro"><span class="ro-k">Global average</span>
+          <b class="ro-v" style="color:${avg != null ? gradeVar(avg) : "inherit"}">${avg ?? "--"}</b>
+          <span class="ro-scale" aria-hidden="true">${avg != null ? `<i style="left:${avg}%"></i>` : ""}</span></div>
+        <div class="ro"><span class="ro-k">Total reps</span><b class="ro-v">${total}</b></div>
+        <div class="ro"><span class="ro-k">Good reps</span><b class="ro-v">${good}</b>
+          ${total ? `<span class="ro-bar" aria-hidden="true"><i style="width:${Math.round((good / total) * 100)}%"></i></span><span class="ro-sub">${Math.round((good / total) * 100)}% of all reps</span>` : ""}</div>
+        <div class="ro"><span class="ro-k">Exercises tried</span><b class="ro-v">${tried.size}<small>/${EXERCISES.length}</small></b>
+          <span class="ro-ticks" aria-hidden="true">${EXERCISES.map((n) => `<i class="${tried.has(n) ? "on" : ""}" title="${n}"></i>`).join("")}</span></div>
+        <div class="ro"><span class="ro-k">Sets saved</span><b class="ro-v">${store.sessions.length}</b></div>
+      </div>
     </div>`;
 
-  // Exercises with no sets share one small card instead of an empty card each.
+  // Each exercise with sets is a plate: its figure and number, three
+  // readings, its chart, its faults. Exercises with no sets share one card.
   const untried = [];
-  const perExercise = EXERCISES.map((name) => {
+  const perExercise = EXERCISES.map((name, i) => {
     const h = exerciseHistory(store.sessions, name);
     if (!h.count) { untried.push(name); return ""; }
     const faults = h.faults.length
-      ? `<ul class="fault-trends">${h.faults.map((f) => `
-          <li><strong>${faultLabel(name, f.key)}</strong> <span class="dim">in ${f.count} rep${f.count === 1 ? "" : "s"}${TREND[f.trend] ? ` · ${TREND[f.trend]}` : ""}</span></li>`).join("")}</ul>`
+      ? `<ul class="hx-faults">${h.faults.map((f) => `
+          <li><span class="hx-f">${faultLabel(name, f.key)}</span><span class="hx-n">${f.count} rep${f.count === 1 ? "" : "s"}</span>${TREND[f.trend] ? `<span class="hx-t ${f.trend}">${TREND[f.trend]}</span>` : ""}</li>`).join("")}</ul>`
       : `<p class="dim small">No faults recorded yet.</p>`;
     return `
-      <div class="card">
-        <h2>${name}</h2>
-        <div class="stat-card"><span class="dim">Best</span><strong style="color:${h.best != null ? gradeVar(h.best) : "inherit"}">${h.best ?? "--"}</strong></div>
-        <div class="stat-card"><span class="dim">Average</span><strong>${h.average ?? "--"}</strong></div>
-        <div class="stat-card"><span class="dim">Sets</span><strong>${h.count}</strong></div>
+      <div class="card hist-ex">
+        <div class="hx-head">
+          <div><span class="hx-fig-n">FIG ${String(i + 1).padStart(2, "0")}</span><h2>${name}</h2></div>
+          <span class="hx-pic picto" data-picto="${name}" data-picto-plain style="color:${h.best != null ? gradeVar(h.best) : "inherit"}" aria-hidden="true"></span>
+        </div>
+        <div class="hx-read">
+          <div><span>Best</span><b style="color:${h.best != null ? gradeVar(h.best) : "inherit"}">${h.best ?? "--"}</b></div>
+          <div><span>Average</span><b>${h.average ?? "--"}</b></div>
+          <div><span>Sets</span><b>${h.count}</b></div>
+        </div>
         ${historyChart(h.points, name)}
-        <h3 class="label">Most common faults</h3>
+        <h3 class="hx-label">Most common faults</h3>
         ${faults}
       </div>`;
   }).join("");
@@ -78,33 +94,35 @@ export function renderStats() {
     </div>` : "";
 
   host.innerHTML = overview + perExercise + notYet + achievements;
+  renderPictos(host);
   flipBoard(host);
 }
 
+const shortDate = (d) => (d ? new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "");
+
 /**
  * Best (solid) and average (dashed) score per set, oldest → newest, as a
- * small SVG chart. The y axis runs 40–100 so real differences show.
+ * small SVG chart on a drafting grid. The y axis runs 40–100 so real
+ * differences show; the 70 and 90 lines are labelled at the right.
  */
 function historyChart(points, name) {
   const pts = points.slice(-30);
-  if (pts.length < 2) return `<p class="dim small">Do one more set to see a chart.</p>`;
-  const W = 300, H = 90, pad = 6;
-  const x = (i) => pad + (i / (pts.length - 1)) * (W - pad * 2);
+  if (pts.length < 2) return `<p class="dim small hx-wait">Do one more set to see a chart.</p>`;
+  const W = 300, H = 96, pad = 6, right = 22;
+  const x = (i) => pad + (i / (pts.length - 1)) * (W - pad - right);
   const y = (v) => pad + (1 - (Math.max(40, Math.min(100, v)) - 40) / 60) * (H - pad * 2);
   const line = (key) => pts.map((p, i) => `${x(i).toFixed(1)},${y(p[key]).toFixed(1)}`).join(" ");
-  const first = pts[0].date ? new Date(pts[0].date).toLocaleDateString() : "earlier";
-  const last = pts.at(-1).date ? new Date(pts.at(-1).date).toLocaleDateString() : "";
   const desc = `${name}: last ${pts.length} sets, best scores ${pts.map((p) => p.best).join(", ")}`;
+  const tick = (v) => `<line x1="${pad}" x2="${W - right + 2}" y1="${y(v)}" y2="${y(v)}" class="hist-grid" /><text x="${W - right + 5}" y="${y(v) + 3}" class="hist-tick">${v}</text>`;
   return `
     <figure class="hist-chart">
       <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${desc}">
-        <line x1="${pad}" x2="${W - pad}" y1="${y(90)}" y2="${y(90)}" class="hist-grid" />
-        <line x1="${pad}" x2="${W - pad}" y1="${y(70)}" y2="${y(70)}" class="hist-grid" />
+        ${tick(90)}${tick(70)}
         <polyline points="${line("average")}" class="hist-avg" />
         <polyline points="${line("best")}" class="hist-best" />
         ${pts.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.best).toFixed(1)}" r="2.6" fill="${gradeVar(p.best)}"><title>${p.date ? new Date(p.date).toLocaleString() + ": " : ""}best ${p.best}, average ${p.average}</title></circle>`).join("")}
       </svg>
-      <figcaption class="dim small"><span class="key-best">solid: best</span> <span class="key-avg">dashed: average</span> · ${first} → ${last || "now"} · lines at 70 and 90</figcaption>
+      <figcaption><span class="key-best">Best</span><span class="key-avg">Average</span><span class="hx-dates">${shortDate(pts[0].date) || "Earlier"} to ${shortDate(pts.at(-1).date) || "now"}</span></figcaption>
     </figure>`;
 }
 

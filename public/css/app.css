@@ -1307,3 +1307,77 @@ h2.label .dim { color: var(--text-faint); }
   .workouts-wrap { max-width: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: start; }   /* saved routines, then the builder */
   .settings-wrap .opt-row > span:first-child { flex: none; }   /* the label stays on one line; its choices wrap */
 }
+
+/* ── History as an instrument board (Dec 2026) ────────────
+   The overview is a strip of readings across the top (mono label, big
+   number, a small gauge each); every exercise with sets is a plate: its
+   figure and FIG number, three readings, its chart on a drafting grid with
+   labelled lines, its faults as ruled rows. */
+.stats-wrap { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); align-items: start; }
+.hist-overview, .stats-wrap > .not-yet { grid-column: 1 / -1; }   /* the plates share the rows between them */
+.readouts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.ro { display: grid; align-content: start; gap: .4rem; padding: .15rem 1.2rem .2rem; border-left: 1px solid var(--border); }
+.ro:first-child { border-left: 0; padding-left: 0; }
+.ro-k, .hx-read span, .hx-fig-n, .hx-label { font-family: var(--mono); font-size: .64rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--text-faint); }
+.ro-v { font-family: var(--display); font-size: clamp(2rem, 3.2vw, 2.8rem); font-weight: 700; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.ro-v small { font-size: .42em; font-weight: 600; letter-spacing: 0; margin-left: .15em; color: var(--text-faint); }
+.ro-sub { font-family: var(--mono); font-size: .66rem; letter-spacing: .04em; color: var(--text-dim); }
+.ro-scale { position: relative; height: 4px; margin-top: .55rem; border-radius: 2px; background: var(--grade-gradient); }
+.ro-scale i { position: absolute; top: -4px; width: 2px; height: 12px; border-radius: 1px; background: var(--text); box-shadow: 0 0 0 2px var(--panel); transform: translateX(-50%); }
+.ro-bar { height: 4px; margin-top: .55rem; border-radius: 2px; background: var(--panel-hi); overflow: hidden; }
+.ro-bar i { display: block; height: 100%; background: var(--go-gradient); transform-origin: 0 50%; }
+.ro-ticks { display: flex; align-items: flex-end; gap: 3px; height: 12px; margin-top: .5rem; }
+.ro-ticks i { flex: 1; height: 5px; border-radius: 1px; background: var(--border); transform-origin: 50% 100%; }
+.ro-ticks i.on { height: 12px; background: var(--lime-dk); }
+@media (max-width: 760px) {
+  .readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1.1rem; }
+  .ro, .ro:first-child { border-left: 0; padding: 0; }
+  .ro:first-child { grid-column: 1 / -1; }
+}
+.hx-head { display: flex; justify-content: space-between; align-items: flex-start; gap: .8rem; margin-bottom: .9rem; padding-bottom: .8rem; border-bottom: 1px solid var(--border); }
+.hx-fig-n { display: block; margin-bottom: .3rem; }
+.hx-head h2 { margin: 0; font-size: 1.3rem; }
+.hx-pic { flex: none; width: 72px; height: 50px; }
+.hx-pic svg { display: block; width: 100%; height: 100%; }
+.hx-read { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hx-read > div { display: grid; gap: .3rem; padding-left: .9rem; border-left: 1px solid var(--border); }
+.hx-read > div:first-child { padding-left: 0; border-left: 0; }
+.hx-read b { font-family: var(--display); font-size: 1.7rem; font-weight: 700; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.hist-chart { margin: 1rem 0 0; padding: .55rem .6rem .5rem; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--border);
+  background-image: linear-gradient(rgba(238,241,251,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(238,241,251,.05) 1px, transparent 1px); background-size: 24px 24px; }
+.hist-tick { font-family: var(--mono); font-size: 8px; fill: var(--text-faint); }
+.hist-chart figcaption { display: flex; align-items: center; gap: 1rem; margin-top: .45rem; font-family: var(--mono); font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-faint); }
+.key-best, .key-avg { color: var(--text-dim); }
+.key-best::before, .key-avg::before { content: ""; display: inline-block; width: 14px; margin-right: .45rem; vertical-align: middle; }
+.key-best::before { border-top: 2px solid var(--lime); }
+.key-avg::before { border-top: 2px dashed var(--text-dim); }
+.hx-dates { margin-left: auto; }
+.hx-wait { margin: 1rem 0 0; }
+.hx-label { margin: 1rem 0 .35rem; }
+.hx-faults { display: grid; margin: 0; padding: 0; list-style: none; }
+.hx-faults li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: .8rem; padding: .5rem 0; border-top: 1px solid var(--border); font-size: .86rem; }
+.hx-f { font-weight: 600; }
+.hx-n { font-family: var(--mono); font-size: .74rem; color: var(--text-dim); text-align: right; font-variant-numeric: tabular-nums; }
+.hx-t { grid-column: 1 / -1; font-size: .76rem; color: var(--text-dim); }
+.hx-t.better { color: var(--lime); }
+.hx-t.worse { color: var(--amber); }
+
+/* ── Results as a readout (Dec 2026) ──────────────────────
+   The score reads big beside its dial; the parts of the score, the coach's
+   labels and the rep table speak the instrument's mono, like the homepage's
+   readings. The coach's labels are no longer filled grade-colour pills (the
+   grade colours mean scores): a mono label after a short tick in its tone. */
+.score-big { font-size: clamp(2.6rem, 4.2vw, 3.4rem); line-height: 1; letter-spacing: -.045em; }
+.res-bar .bar-label { font-family: var(--mono); font-size: .66rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--text-dim); }
+.res-bar .bar-label > :last-child { color: var(--text); letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.res-bar .bar-track { height: 6px; background: var(--panel-hi); }
+.sum-tag, .sum-tag.good, .sum-tag.fix, .sum-tag.goal {
+  justify-self: start; margin-top: .2rem; padding: 0 0 0 .6rem; border-radius: 0; background: none; text-align: left;
+  font-family: var(--mono); font-size: .62rem; font-weight: 600; letter-spacing: .14em; line-height: 1.5; text-transform: uppercase; color: var(--text-dim);
+  box-shadow: inset 2px 0 0 var(--tc, var(--border));
+}
+.sum-tag.good { --tc: var(--lime); }
+.sum-tag.fix { --tc: var(--amber); }
+.sum-tag.goal { --tc: var(--lime-dk); }
+.rep-table th { font-family: var(--mono); font-size: .62rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--text-faint); }
+.rep-table td:not(:last-child) { font-family: var(--mono); font-size: .8rem; }

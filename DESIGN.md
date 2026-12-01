@@ -70,6 +70,19 @@ its exact colour):
   screen), its name in mono capitals and a hairline to the edge. On a
   wide screen (1100 px and up) Settings and Workouts are two columns of
   panels, not one narrow stack in the middle.
+- History is an instrument board (`ui/stats.js`): the overview is a strip
+  of readings across the top (mono label, big number, a gauge each: the
+  average's marker on the grade scale, the share of good reps, a tick per
+  exercise lit when tried), and each exercise with sets is a plate: FIG
+  number, its figure in its best score's colour, three readings, its chart
+  on a drafting grid with the 70 and 90 lines labelled, its faults as ruled
+  rows with the trend in green or amber. The gauges read in as the board
+  flips (`flipBoard`).
+- Results speak the same mono: the score big beside its dial, the score's
+  parts as mono labels over their bars, the coach's notes labelled in mono
+  after a short tick in their tone (green strengths, amber fix, lime
+  target; not filled grade-colour pills, since grade colours mean scores),
+  and the rep table's measurements in mono.
 - Buttons: on hover a circle of ink grows from where the pointer came in
   until it fills the button, and shrinks back toward where it left
   (`js/ui/hover-fill.js` + `.btn::before` clip-path). Every button fills

@@ -134,11 +134,19 @@ export function stamp(el, colour, card = el.closest(".card"), { lift = false } =
 /** History: stat cards flip down in turn like a departure board; charts draw themselves. */
 export function flipBoard(host) {
   if (!ok() || !host) return;
-  [...host.querySelectorAll(".stat-card")].forEach((el, k) => el.animate(
+  [...host.querySelectorAll(".stat-card, .ro, .hx-read > div")].forEach((el, k) => el.animate(
     [{ transform: "perspective(600px) rotateX(-92deg)", opacity: 0, transformOrigin: "50% 0" },
      { transform: "perspective(600px) rotateX(12deg)", opacity: 1, transformOrigin: "50% 0", offset: 0.7 },
      { transform: "perspective(600px) rotateX(0)", opacity: 1, transformOrigin: "50% 0" }],
     { duration: 520, delay: 60 + k * 55, easing: OUT, fill: "backwards" }));
+  // The overview's gauges read in: the good-rep bar fills, the tried
+  // exercises' ticks light one by one, the average's marker drops onto its scale.
+  host.querySelectorAll(".ro-bar i").forEach((bar) => bar.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
+    { duration: 800, delay: 380, easing: OUT, fill: "backwards" }));
+  host.querySelectorAll(".ro-ticks i.on").forEach((t, i) => t.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }],
+    { duration: 360, delay: 420 + i * 70, easing: POP, fill: "backwards" }));
+  host.querySelectorAll(".ro-scale i").forEach((m) => m.animate([{ transform: "translate(-50%, -12px)", opacity: 0 }, { transform: "translate(-50%, 0)", opacity: 1 }],
+    { duration: 520, delay: 360, easing: POP, fill: "backwards" }));
   host.querySelectorAll(".hist-chart").forEach((chart, c) => {
     const delay = 300 + c * 120;
     chart.querySelectorAll("polyline").forEach((line) => {

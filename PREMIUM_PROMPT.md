@@ -160,7 +160,8 @@ tools above before fixing.
   1440, 1920 and 2560 (the hero's foot was below the fold, "every rep"
   clipped at 1920, side headings wrapped to five lines, three scenes
   scaled to 67 to 79% on a laptop: all fixed); trainer panels numbered
-  like the homepage's sections, Settings and Workouts in two columns.
+  like the homepage's sections, Settings and Workouts in two columns;
+  History rebuilt as an instrument board, Results in the instrument's mono.
 - Open: Firefox (not installed for Playwright), more of phase 5/6 art
   direction against the references, phase 9 final sweep, the 4× throttled
   scroll (about 40% of frames still slow: the page animates a lot at once).

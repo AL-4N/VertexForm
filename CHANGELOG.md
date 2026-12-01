@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.25.0 — 2026-12-01
+
+### History and results, redrawn
+- Your progress opens with a strip of readings: your average on the grade
+  scale, how many of your reps were good, and a tick for each exercise
+  you've tried.
+- Each exercise you've trained gets its own plate: its figure in the
+  colour of your best score, your best, average and sets, a chart with its
+  70 and 90 lines labelled, and your most common faults with whether
+  they're getting rarer.
+- On the results screen the score is bigger, and the coach's notes and the
+  rep table read like the rest of the instrument.
+
 ## 2.24.0 — 2026-12-01
 
 ### Sharper on every screen size
