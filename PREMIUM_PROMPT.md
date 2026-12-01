@@ -142,6 +142,22 @@ tools above before fixing.
     should have one image of the product working (the figure, a score, a
     note) and one sentence.
 
+## Status (30 Nov 2026)
+
+- Done: phase 1 (baseline; fonts preloaded with size-matched fallbacks:
+  homepage layout shift 0.14 → 0.03, the trainer's first screen on a 4G
+  phone 3.9 s → 1.5 s; module preloading tried and dropped), phase 2
+  (no ScrollTrigger on the scroll path, off-screen scenes skipped: 1 slow
+  frame in 660 on a normal machine), phase 4 (phones: the figure fills the
+  first screen, swipe rows for exercises and modes, page 3,000 px
+  shorter), phase 7 (bloom, light cone, dust, reflection, depth field,
+  grain and vignette), phase 8 checked (reduced motion, no WebGL and
+  keyboard focus all pass).
+- Open: phase 3 (Safari and Firefox never checked: needs WebKit installed
+  for Playwright, or the owner opening the site in Safari), phase 5/6 art
+  direction against the references, phase 9 final sweep, the 4× throttled
+  scroll (about 40% of frames still slow: the page animates a lot at once).
+
 ## The plan (phases; ship after each)
 
 Each phase ends with: what changed, before/after numbers or frames, tests
