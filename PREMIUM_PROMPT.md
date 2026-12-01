@@ -156,7 +156,12 @@ tools above before fixing.
   clean at 390 and 1440 px, scenes and WebGL match Chrome, e2e passes
   with `E2E_BROWSER=webkit`; fixed a mid-word break in "Conditioning" and
   a screen that could stay hidden if an animation stalled).
-- Open: Firefox (not installed for Playwright), phase 5/6 art
+- Phase 5/6 started (Dec 2026): every homepage scene measured at 1280,
+  1440, 1920 and 2560 (the hero's foot was below the fold, "every rep"
+  clipped at 1920, side headings wrapped to five lines, three scenes
+  scaled to 67 to 79% on a laptop: all fixed); trainer panels numbered
+  like the homepage's sections, Settings and Workouts in two columns.
+- Open: Firefox (not installed for Playwright), more of phase 5/6 art
   direction against the references, phase 9 final sweep, the 4× throttled
   scroll (about 40% of frames still slow: the page animates a lot at once).
 

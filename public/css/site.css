@@ -451,6 +451,12 @@ body::after {
   .hero-side { grid-area: 1 / 2 / 3 / 3; justify-self: end; text-align: right; max-width: 520px; position: relative; z-index: 1; }
   .hero .hero-index, .hero-actions { justify-content: flex-end; }
   .hero-copy { grid-area: 3 / 1 / 5 / 2; align-self: end; position: relative; z-index: 1; }
+  /* The hero is the full-screen instrument: its corners spread with a big
+     screen (to 1680 px) instead of stopping at the 1200 px column, so "every
+     rep" keeps room at its full size. */
+  .hero .hero-grid { max-width: 1680px; }
+  /* On the homepage the header lines up with the hero's corners, not the column. */
+  body:has(main > .hero) .nav-row { max-width: 1680px; }
   .hero-read { grid-area: 3 / 2; justify-self: end; justify-items: end; align-self: end; position: relative; z-index: 1; }
   .hero-depth { grid-area: 4 / 2; justify-self: end; margin-top: .9rem; position: relative; z-index: 1; }
   .hero-cue {
@@ -563,7 +569,7 @@ body::after {
 /* Section statements at display scale: the heading is the picture. Two
    sizes: full-width statements (--display-xl) and headings beside something
    (--display-l: the coach's cues, the Form Lab, the exercise ring). */
-:root { --display-xl: clamp(2.05rem, 6.8vw, 7.4rem); --display-l: clamp(1.95rem, 4.4vw, 4.8rem); }
+:root { --display-xl: clamp(2.05rem, 6.8vw, 7.4rem); --display-l: clamp(1.95rem, 4.4vw, 3.7rem); }   /* -l stops where the 1200 px column does: a heading beside something kept growing past it and wrapped to five lines at 1920 */
 .section-head { max-width: none; margin-bottom: clamp(2rem, 4vw, 3rem); }
 .section-head h2 { font-size: var(--display-xl); line-height: .92; margin-bottom: 1.4rem; max-width: 13ch; text-wrap: balance; }
 .section-head p { max-width: 58ch; font-size: clamp(1.02rem, 1.15vw, 1.14rem); line-height: 1.6; }
@@ -1340,6 +1346,33 @@ html.booting .boot::before, html.booting .boot::after, .boot.closing::before, .b
 .scenes { scroll-padding-top: 0; }
 .scenes main { overflow: clip; }
 .scenes main > section { position: relative; min-height: 100svh; }
+/* The hero starts under the header (sticky, in flow), so it's a screen less
+   the header: at rest its foot (the lead, the depth switch) is on screen. */
+.scenes main > section.hero { min-height: max(640px, calc(100svh - 68px)); }
+/* Short screens in scene mode (a 1280 by 800 or 1366 by 768 laptop): the tall
+   scenes were scaled down to fit (the Form Lab to 76%, its labels too small to
+   read). Their lead sits beside the heading, editorial style, and the Form
+   Lab's figure takes the height it has, so each scene fits at (or near) full
+   size. */
+@media (max-height: 960px) {
+  .scenes :is(#lab, #progress, #faq) .section-head {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 30ch); column-gap: clamp(2rem, 3vw, 3rem); align-items: end;
+    margin-bottom: clamp(1.4rem, 3.2vh, 2.2rem);
+  }
+  .scenes :is(#lab, #progress, #faq) .section-head > .tag { grid-column: 1 / -1; }
+  .scenes :is(#lab, #progress, #faq) .section-head h2 { margin-bottom: 0; max-width: none; }
+  .scenes #faq .section-head h2 { font-size: var(--display-l); }   /* beside its figure, like the other side-by-side headings */
+  .scenes :is(#lab, #progress, #faq) .section-head p { margin: 0 0 .35em; font-size: 1rem; }
+  .scenes .lab-svg { height: min(560px, calc(100svh - 330px)); }
+  .scenes .lab-panel { gap: .85rem; padding: 1.1rem 1.2rem; }
+  .scenes .lab-sliders { gap: .75rem; }
+  .scenes #faq .faq { margin-top: 0; }
+  /* The ruled list under the modes reads across, a column each, like the
+     modes above it: one row high instead of three. */
+  .scenes #progress .also { margin-top: 1.4rem; grid-template-columns: repeat(3, 1fr); column-gap: 1rem; border-bottom: 1px solid var(--line); }
+  .scenes #progress .also > div { grid-template-columns: 1fr; gap: .3rem; padding: .9rem 0; border-bottom: 0; }
+  .scenes #progress .also dd { font-size: .92rem; }
+}
 .scenes main > section.scene-plain { height: 150svh; padding: 0; }
 .scenes main > section.scene-pinned { padding: 0; }
 .scene-frame { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 84px 0 24px; box-sizing: border-box; }
@@ -1400,8 +1433,10 @@ html.booting .boot-word b, .boot.closing .boot-word b { animation: boot-rise .95
 .ink-mark.on line { stroke: rgba(198,239,78,.8); }
 .ink-top, .ink-foot { position: absolute; left: 8px; white-space: nowrap; font-family: var(--mono); font-size: .62rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--text-faint); }
 .ink-top { bottom: calc(100% + .8rem); }
-.ink-foot { top: calc(100% + .8rem); }
-.ink-foot b { color: var(--text); font-weight: 600; margin-left: .5rem; }
+/* The foot label reads up the margin beside the line (vertical): written
+   across, it reached into the content column next to it. */
+.ink-foot { top: auto; bottom: 0; left: 22px; writing-mode: vertical-rl; rotate: 180deg; }
+.ink-foot b { color: var(--text); font-weight: 600; margin-inline-start: .5rem; }
 /* In a homepage text scene: the margin left of the content column, inside the frame. */
 .scene-trail { left: max(14px, calc((100% - 1200px) / 2 - 34px)); top: 128px; bottom: 78px; }
 /* On an info page: fixed in the left margin, the whole page long. */

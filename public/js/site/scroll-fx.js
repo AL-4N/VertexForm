@@ -130,6 +130,7 @@ export function mountScrollFx() {
   const story = document.querySelector(".story:not([hidden])"), pin = story?.querySelector(".story-pin");
   if (story) track(story, "story");
   const mark = document.querySelector(".foot-mark span");
+  let closeFrame = null;                // the closing scene's sticky frame (scenes.js makes it after this runs)
   const last = new Map();
   const write = (el, key, v) => { if (last.get(el + key) === v && last.has(el + key)) return; last.set(el + key, v); el.style[key] = v; };
   onScroll((s) => {
@@ -161,6 +162,17 @@ export function mountScrollFx() {
       const p = clamp01((s.y + s.vh - f.top) / Math.max(1, f.height));
       write(mark, "transform", `translateY(${(70 * (1 - p)).toFixed(2)}%)`);
       write(mark, "opacity", (0.2 + 0.8 * p).toFixed(3));
+    }
+    // The closing scene steps back as the footer comes up (footer top at 100%
+    // → 40% of the screen): its sticky frame would otherwise stand half under
+    // the header at the very bottom of the page.
+    if (f && s.y + s.vh > f.top) {
+      closeFrame ??= document.querySelector(".cta-band .scene-frame");
+      if (closeFrame) {
+        const p = clamp01((s.y + s.vh - f.top) / (s.vh * 0.6));
+        write(closeFrame, "transform", p ? `translateY(${(-6 * p).toFixed(2)}%)` : "");
+        write(closeFrame, "opacity", p ? (1 - p).toFixed(3) : "");
+      }
     }
   });
 

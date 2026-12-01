@@ -65,6 +65,11 @@ its exact colour):
   removed in Nov 2026: next to pro sites they read as a template.
 - Section labels are eyebrows, not chips: mono uppercase, `--text-dim`,
   after a short lime rule (`.tag-live`).
+- Trainer panels open like the homepage's sections (Dec 2026): every
+  panel heading (`h2.label`) is its number in lime ("01", counted per
+  screen), its name in mono capitals and a hairline to the edge. On a
+  wide screen (1100 px and up) Settings and Workouts are two columns of
+  panels, not one narrow stack in the middle.
 - Buttons: on hover a circle of ink grows from where the pointer came in
   until it fills the button, and shrinks back toward where it left
   (`js/ui/hover-fill.js` + `.btn::before` clip-path). Every button fills
@@ -85,7 +90,7 @@ its exact colour):
 
 | Role | Face | Notes |
 |---|---|---|
-| Display | Unbounded 500–800 | section headings in two weights (the fact 700, the rest 500 and dim, `-.055em`), the hero's "every rep" 800, h3 and names at 600. At display scale: `--display-xl` (up to 7.4rem, about 6.8vw) for full-width statements, `--display-l` (up to 4.8rem) for a heading beside something (the coach's cues, the Form Lab, the exercise ring); line height .92, at most 13 to 14 characters a line. The heading is the picture (Nov 2026: at 3.5rem the page looked like a template) |
+| Display | Unbounded 500–800 | section headings in two weights (the fact 700, the rest 500 and dim, `-.055em`), the hero's "every rep" 800, h3 and names at 600. At display scale: `--display-xl` (up to 7.4rem, about 6.8vw) for full-width statements, `--display-l` (up to 3.7rem, where the 1200 px column stops growing: at 4.8rem a heading beside something wrapped to five lines on a 1920 screen) for a heading beside something (the coach's cues, the Form Lab, the exercise ring); line height .92, at most 13 to 14 characters a line. The heading is the picture (Nov 2026: at 3.5rem the page looked like a template) |
 | Body | Instrument Sans 400–700 | everything else |
 | Measurements | system mono (`--mono`) | angles, times, readouts, rail labels. Tabular numbers |
 | Coach notes | system handwriting (`--hand`) | only for the coach's notes on figures |
@@ -408,7 +413,9 @@ The stick figures (`js/figures/`) are the main visual. Keep them consistent:
   in out of the distance and out as they near; sparse in the middle where
   the words are. Wide screens; still with reduced motion.
 - **The hero is an instrument** (wide screens, `index.html` + `site.css`):
-  full screen, the figure in the middle on its protractor floor, a horizon
+  full screen, its corners spreading with the screen up to 1680 px (the
+  homepage header lines up with them; everything below keeps the 1200 px
+  column), its foot (the lead, the depth switch) on screen at rest, the figure in the middle on its protractor floor, a horizon
   line through it carrying live readings in mono (points, the measured
   angle, the rep, the view angle to a tenth of a degree), three quarters
   of an orbit round it that turns with the camera, faint crosshairs. Top
@@ -482,7 +489,9 @@ The stick figures (`js/figures/`) are the main visual. Keep them consistent:
   open from a dot and close back into one.
 - **The footer wordmark** is as wide as the page, outlined "Vertex" and a
   gradient "Form", cut off by the bottom edge, and rises into view as you
-  reach the end (scrubbed by scroll).
+  reach the end (scrubbed by scroll). The closing scene steps back and
+  fades as the footer comes up, so nothing stands half under the header
+  at the very bottom.
 - **Blur only where something is moving fast**: directional motion blur on
   slides, screen changes, nav glides and rolling digits (the owner's rule).
   Things arriving (headings, cards, answers, section numbers) rise cleanly
@@ -540,7 +549,9 @@ The stick figures (`js/figures/`) are the main visual. Keep them consistent:
   guide showing how far is left. In a homepage text scene (scoring,
   coaching, training, setup, limits, the closing band; not the Form Lab
   or the questions, which have a figure) it measures the scene's hold,
-  "Scroll" at its head and "Next" plus the next scene's name at its foot.
+  "Scroll" at its head and "Next" plus the next scene's name at its foot,
+  reading up the margin beside the line (written across, it ran into the
+  content next to it).
   On the info pages (exercise library, What's new, Privacy; wide screens)
   it runs the whole page in the margin with a blot at each heading that
   fills once you've reached it. The drawn ink follows the scroll with a
@@ -627,6 +638,12 @@ The stick figures (`js/figures/`) are the main visual. Keep them consistent:
   the header links; it rests as a 44px strip and pops out over the page.
 - 860px and down: header links hide. 480px and down: Settings is just a gear.
 - Every page works at 375px wide with no sideways scroll.
+- Short screens are designed too (Dec 2026): on a 1280 by 800 laptop the
+  scenes that were scaled down to fit (the Form Lab to 76%, too small to
+  read) put their lead beside the heading, editorial style, the Form
+  Lab's figure takes the height it has, and the list under the training
+  modes reads across: each scene is now at 92 to 100% of its size, and
+  full size from 1440 by 900.
 - Safari is checked (Nov 2026, Playwright's WebKit 26.6): every page at
   390 and 1440 px loads with no errors or overflow, the scenes, WebGL
   (half-float ink, bloom), clip-path reveals and the trainer's 3D tree

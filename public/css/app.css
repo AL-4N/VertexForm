@@ -1286,3 +1286,24 @@ p { text-wrap: pretty; }
   .screen:not(#screen-menu) .app-header:has(> div > .sub) h1 { margin-left: 0; }
   .screen:not(#screen-menu) .app-header .sub { font-size: .92rem; margin-top: .45rem; }
 }
+
+/* ── Instrument panels (Dec 2026) ─────────────────────────
+   Every panel opens like a section of the homepage: its number in lime, its
+   name in mono capitals, a hairline running to the edge (the site's section
+   rules). Settings and Workouts use the width on a wide screen: two columns,
+   not one narrow stack in the middle. */
+.screen { counter-reset: panel; }
+h2.label {
+  counter-increment: panel; display: flex; align-items: center; gap: .65rem; margin: 0 0 .85rem;
+  font-family: var(--mono); font-size: .68rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--text-dim);
+}
+h2.label::before { content: counter(panel, decimal-leading-zero); color: var(--lime-dk); letter-spacing: .04em; }
+h2.label::after { content: ""; flex: 1; min-width: 1.5rem; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+h2.label .dim { color: var(--text-faint); }
+@media (min-width: 1100px) {
+  .settings-wrap { max-width: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .settings-wrap > .card:first-child { grid-row: span 2; }
+  .settings-wrap > .help-card { grid-column: 1 / -1; }
+  .workouts-wrap { max-width: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: start; }   /* saved routines, then the builder */
+  .settings-wrap .opt-row > span:first-child { flex: none; }   /* the label stays on one line; its choices wrap */
+}

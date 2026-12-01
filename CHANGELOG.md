@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.24.0 — 2026-12-01
+
+### Sharper on every screen size
+- On a laptop, the Form Lab, the training modes and the questions now show
+  at (or near) full size instead of shrunk to fit, so their labels are
+  readable.
+- The opening screen fits: its last line and the half-squat switch are no
+  longer below the bottom edge, and on a big monitor "every rep" is never
+  cut off.
+- Headings beside a figure or cards keep to three lines on big screens.
+- The trainer's panels are numbered like the homepage's sections, and
+  Settings and Workouts use two columns on a wide screen.
+
 ## 2.23.1 — 2026-11-30
 
 ### Checked in Safari
