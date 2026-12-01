@@ -1381,3 +1381,33 @@ h2.label .dim { color: var(--text-faint); }
 .sum-tag.goal { --tc: var(--lime-dk); }
 .rep-table th { font-family: var(--mono); font-size: .62rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--text-faint); }
 .rep-table td:not(:last-child) { font-family: var(--mono); font-size: .8rem; }
+
+/* ── Setup as a control panel (Dec 2026) ──────────────────
+   The demo is a plate on the drafting board with its FIG caption (set by
+   main.js openMode, as the library numbers them); each mode card reads out
+   what it will do with the current setup; on a wide screen the session's
+   controls are three columns of groups, each a mono label over its choices,
+   instead of labels far left and choices far right. */
+.demo-fig {
+  position: relative; padding-top: 2rem; box-shadow: inset 0 0 0 1px var(--border);
+  background-color: var(--bg, #090d1c);
+  background-image: linear-gradient(rgba(238,241,251,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(238,241,251,.06) 1px, transparent 1px);
+  background-size: 24px 24px; background-position: -1px -1px;
+}
+.demo-fig::before { content: attr(data-fig); position: absolute; left: .9rem; top: .8rem; font-family: var(--mono); font-size: .6rem; font-weight: 600; letter-spacing: .14em; color: var(--text-faint); }
+.demo-text > .label { font-family: var(--mono); font-size: .64rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--text-dim); }
+.demo-tips { gap: 0; }
+.demo-tips li { padding: .6rem 0 .6rem 1.6rem; border-top: 1px solid var(--border); }
+.demo-tips li:last-child { border-bottom: 1px solid var(--border); }
+.demo-tips li::before { top: calc(.6rem + .35em); }
+.mode-read { justify-self: start; margin-top: .6rem; padding-left: .6rem; font-family: var(--mono); font-size: .64rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--text-dim); box-shadow: inset 2px 0 0 var(--lime-dk); }
+.mode-read:empty { display: none; }
+@media (min-width: 900px) {
+  #screen-mode .setup-panel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 1.8rem; }
+  #screen-mode .setup-panel > :not(.opt-row) { grid-column: 1 / -1; }
+  #screen-mode .setup-panel > .opt-row { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: .6rem; padding: .95rem 0 1.05rem; }
+  #screen-mode .setup-panel > .opt-row:nth-of-type(-n+3) { border-top: 0; padding-top: .2rem; }
+  #screen-mode .setup-panel > .opt-row > span:first-child { font-family: var(--mono); font-size: .64rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--text-faint); }
+  #screen-mode .setup-panel > .opt-row:has(.cam-row) { grid-column: span 2; }
+  #screen-mode .setup-panel .cam-row { justify-content: flex-start; }
+}

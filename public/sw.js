@@ -16,7 +16,7 @@
  * and old ones are deleted on activate. Updates are never stuck.
  */
 
-const VERSION = "7eac05e51e16";
+const VERSION = "0a54d31337c1";
 const PRECACHE = [
   "./",
   "404.html",

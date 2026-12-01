@@ -83,6 +83,13 @@ its exact colour):
   after a short tick in their tone (green strengths, amber fix, lime
   target; not filled grade-colour pills, since grade colours mean scores),
   and the rep table's measurements in mono.
+- The setup screen is a control panel: the demo is a plate on the drafting
+  grid captioned like the library ("FIG 01 · SQUAT · GOOD FORM", set in
+  `main.js openMode`), its tips ruled rows; each mode card reads out what
+  it will do with the current setup ("TARGET A 90 · 1 GOOD REP", "SET OF 5
+  REPS · GRADED BREAKDOWN", updated as you change it); on a wide screen
+  (900 px and up) the session's controls are three columns of groups, a
+  mono label over each group's choices.
 - Buttons: on hover a circle of ink grows from where the pointer came in
   until it fills the button, and shrinks back toward where it left
   (`js/ui/hover-fill.js` + `.btn::before` clip-path). Every button fills

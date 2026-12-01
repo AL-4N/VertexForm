@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.26.0 — 2026-12-01
+
+### The setup screen, redrawn
+- Practice and Analyze now say exactly what they'll do with your setup, for
+  example "Target A 90 · 1 good rep" or "Set of 5 reps", and change as you
+  change the options.
+- On a wide screen the options sit in three columns of groups, each with
+  its label above its choices, so they're quicker to scan.
+- The demo figure stands on a drafting grid with its figure number, like the
+  exercise library.
+
 ## 2.25.0 — 2026-12-01
 
 ### History and results, redrawn

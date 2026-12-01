@@ -5,7 +5,7 @@
  *        menu → workouts → circuit: [live → rest] × steps → workout summary
  */
 
-import { EXERCISE_META, DEMO_TIPS } from "./config.js";
+import { EXERCISE_META, DEMO_TIPS, EXERCISES } from "./config.js";
 import { REGISTRY } from "./exercises/index.js";
 import { speech } from "./voice.js";
 import { cfg as settingsCfg, wireSettings, setCfg, onSetting } from "./ui/settings.js";
@@ -207,6 +207,15 @@ function wireLiveControls() {
   });
 }
 
+/** Each mode card reads out what it will do with the current setup ("Target A 90 · 1 good rep"). */
+function modeReadouts() {
+  const pick = (id, v) => $$(`#${id} button`).find((b) => b.dataset.val === String(v))?.textContent ?? "";
+  const goal = settingsCfg.goal;
+  $("#mode-practice-read").textContent = `Target ${pick("opt-target", settingsCfg.target)} · ${goal === 0 ? "Endless" : pick("opt-goal", goal)}`;
+  $("#mode-set-read").textContent = `${REGISTRY[currentExercise]?.isHold ? "Hold" : "Set of"} ${pick("opt-setlen", settingsCfg.setReps)} · graded breakdown`;
+}
+onSetting((key) => { if (key === "target" || key === "goal" || key === "setReps") modeReadouts(); });
+
 function openMode(exercise, card = null) {
   currentExercise = exercise;
   $("#mode-title").textContent = exercise;
@@ -237,6 +246,10 @@ function openMode(exercise, card = null) {
   // Opened from the picker: the demo carries on mid-rep from the stage's figure.
   stopDemo = mountLoop($("#mode-demo"), BY_NAME[exercise], card?.loopStart ? { start: card.loopStart } : {});
   $("#demo-tips").innerHTML = (DEMO_TIPS[exercise] ?? []).map((t) => `<li>${t}</li>`).join("");
+  // The demo is a plate: its caption names the figure as the library does.
+  const fig = EXERCISES.indexOf(exercise) + 1;
+  $("#mode-demo").dataset.fig = `${fig ? `FIG ${String(fig).padStart(2, "0")} · ` : ""}${exercise.toUpperCase()} · GOOD FORM`;
+  modeReadouts();
 
   // From an exercise card: the card becomes the setup panel and its figure
   // flies into the demo (ui/flair.js). From anywhere else: the usual grow.
