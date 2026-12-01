@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.27.0 — 2026-12-01
+
+### A clearer screen while you train
+- Your last rep's score is big and in its grade colour, with a marker on
+  the F to A scale next to your target, so you can read it from across the
+  room.
+- Best, reps and time sit side by side as large numbers, with your good
+  reps underneath.
+- The exercise name is larger at the top, with the mode and your goal above
+  it.
+
 ## 2.26.0 — 2026-12-01
 
 ### The setup screen, redrawn

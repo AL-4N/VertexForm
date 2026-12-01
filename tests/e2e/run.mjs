@@ -579,7 +579,7 @@ await test("Workouts: build, save (max 3), run, Back → summary", async (make) 
   assert(/Delete one first/.test(await page.textContent("#builder-error")), "4th routine should explain the limit");
   await page.click('#routine-list [data-act="start"] >> nth=0');
   await waitLive(page);
-  assert(/A · 1 of 3/.test(await page.textContent("#live-title")), "circuit title missing");
+  assert(/A · 1 of 3/.test(await page.textContent("#live-mode")), "circuit label missing from the HUD (its mode line)");
   await page.click("#live-back");
   await assertCameraOff(page, "Back during a workout");
   await page.waitForSelector("#screen-circuit-done.active");

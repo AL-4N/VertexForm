@@ -90,6 +90,16 @@ its exact colour):
   REPS · GRADED BREAKDOWN", updated as you change it); on a wide screen
   (900 px and up) the session's controls are three columns of groups, a
   mono label over each group's choices.
+- The live HUD reads from across the room (`ui/live.js`): the session
+  named like a trainer screen (the mode and goal in mono, "PRACTICE · 1 REP
+  AT A (90+)", the exercise below in Unbounded; a workout's step label
+  takes the mode's place); the score as the hero shows it, a big number
+  and letter in its grade colour on the F to A scale with a tick at the
+  target and a bead that rides to each score as the needle settles; the
+  counts as three mono readouts (best, reps or hold, time or resting) with
+  the good-rep count under them and the rep chips as boxed readings. The
+  panels are dark glass with a hairline so they read over any picture.
+  (The clock's stopwatch emoji went with it.)
 - Buttons: on hover a circle of ink grows from where the pointer came in
   until it fills the button, and shrinks back toward where it left
   (`js/ui/hover-fill.js` + `.btn::before` clip-path). Every button fills

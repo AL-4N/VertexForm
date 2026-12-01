@@ -226,8 +226,9 @@
       <canvas id="overlay"></canvas>
 
       <div class="live-top">
-        <div>
-          <strong id="live-title">Practice: Squat</strong>
+        <div class="live-head">
+          <span class="live-mode" id="live-mode">Practice</span>
+          <strong id="live-title">Squat</strong>
           <span class="dim" id="live-goal"></span>
         </div>
         <div class="live-actions">
@@ -272,15 +273,19 @@
       <div class="live-bars card" id="live-bars"></div>
 
       <div class="grade-badge" id="grade-badge">
-        <span class="letter" id="grade-letter">–</span>
-        <span class="num" id="grade-num">0</span>
-        <span class="dim" id="grade-target">target 90</span>
+        <span class="gb-k" id="grade-k">Last rep</span>
+        <span class="gb-row"><span class="num" id="grade-num"></span><span class="letter" id="grade-letter">–</span></span>
+        <span class="gb-scale" aria-hidden="true"><i class="gb-target" id="grade-target-tick"></i><i class="gb-mark" id="grade-mark"></i></span>
+        <span class="dim" id="grade-target">Target 90</span>
       </div>
 
       <div class="live-stats card">
-        <strong id="live-best">Best: 0</strong>
-        <span class="dim" id="live-reps">Reps: 0</span>
-        <span class="dim live-clock" title="Set time (pauses while you rest)">⏱ <span id="live-clock">0:00</span></span>
+        <div class="ls-read">
+          <div><span class="ls-k">Best</span><b id="live-best">–</b></div>
+          <div><span class="ls-k" id="live-reps-k">Reps</span><b id="live-reps">0</b></div>
+          <div title="Set time (pauses while you rest)"><span class="ls-k" id="live-clock-k">Time</span><b class="live-clock" id="live-clock">0:00</b></div>
+        </div>
+        <span class="ls-sub" id="live-sub"></span>
         <div class="chips" id="rep-chips"></div>
       </div>
 

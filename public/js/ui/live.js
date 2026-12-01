@@ -76,25 +76,29 @@ export async function runLive(exerciseName, cfg, onFinish, { label = null } = {}
   const isSet = cfg.mode === "set";
 
   /* ── HUD setup ─────────────────────────────────────────── */
-  $("#live-title").textContent = label ? `${label}: ${exerciseName}` : `${isSet ? "Set" : "Practice"}: ${exerciseName}`;
+  $("#live-mode").textContent = label || (isSet ? "Set" : "Practice");
+  $("#live-title").textContent = exerciseName;
   $("#live-goal").textContent = goalText(ex, cfg);
-  $("#grade-target").textContent = `target ${target}`;
-  $("#grade-letter").textContent = "–";
-  $("#grade-letter").style.color = "";
-  $("#grade-num").textContent = "";
+  $("#grade-target").textContent = `Target ${target}`;
+  $("#grade-target-tick").style.left = `${target}%`;
+  $("#grade-k").textContent = ex.isHold ? "Holding" : "Last rep";
+  setBadge(null);
   $("#rep-chips").innerHTML = "";
   $("#live-bars").innerHTML = "";
   $("#live-tip").textContent = ex.startTip ?? "Get into position";
   $("#celebrate").hidden = true;
-  $("#live-best").textContent = "Best: –";
+  $("#live-best").textContent = "–";
   $("#live-clock").textContent = "0:00";
+  $("#live-clock-k").textContent = "Time";
+  $("#live-reps-k").textContent = ex.isHold ? "Hold" : "Reps";
+  $("#live-sub").textContent = !ex.isHold && !isSet ? goodText(0, cfg.goal) : "";
   delete $("#gym-reps").dataset.roll;
   rollTo($("#gym-reps"), 0);
   $("#gym-sub").textContent = ex.isHold ? "seconds" : isSet ? `of ${cfg.setReps} reps` : "reps";
   $("#paused").hidden = true;
   $("#live-pause").setAttribute("aria-pressed", "false");
   $("#screen-live .stage").classList.remove("armed");
-  $("#live-reps").textContent = ex.isHold ? "Hold: 0 s" : `Reps: 0${isSet ? "/" + cfg.setReps : ""}`;
+  $("#live-reps").textContent = ex.isHold ? "0 s" : `0${isSet ? "/" + cfg.setReps : ""}`;
 
   /* ── Model + camera ────────────────────────────────────── */
   const loadingOk = await loadEverything(ctl, video, cfg.quality ?? "auto");
@@ -284,8 +288,8 @@ export async function runLive(exerciseName, cfg, onFinish, { label = null } = {}
       if (ex.isHold && out.hold) {
         rollTo($("#gym-reps"), Math.floor(Math.min(out.hold.seconds, out.hold.goal)));
         setBadge(out.hold.score == null ? null : Math.round(out.hold.score));
-        setText("#live-reps",
-          `${out.hold.label}: ${Math.min(out.hold.seconds, out.hold.goal).toFixed(1)}${Number.isFinite(out.hold.goal) ? " / " + out.hold.goal + " s" : " s"}`);
+        setText("#live-reps", `${Math.min(out.hold.seconds, out.hold.goal).toFixed(1)} s`);
+        setText("#live-sub", `${out.hold.label}${Number.isFinite(out.hold.goal) ? ` · goal ${out.hold.goal} s` : ""}`);
       }
     }
     setText("#live-tip", ctl.tipHold && ts < ctl.tipHold.until ? ctl.tipHold.text : tip);
@@ -373,18 +377,17 @@ export async function runLive(exerciseName, cfg, onFinish, { label = null } = {}
   /** Set clock: active time only; says so while it's paused for a rest. */
   function setClock(out) {
     const secs = Math.floor(out.clock ?? 0);
-    const text = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}${out.resting ? " · resting" : ""}`;
-    setText("#live-clock", text);
+    setText("#live-clock", `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`);
+    setText("#live-clock-k", out.resting ? "Resting" : "Time");
   }
 
   function updateCounts() {
-    $("#live-best").textContent = `Best: ${session.best}`;
+    $("#live-best").textContent = `${session.best}`;
     rollTo($("#gym-reps"), ex.isHold ? Math.floor(session.hold.inPos) : session.reps.length);
     setText("#gym-sub", ex.isHold ? "seconds" : `${isSet ? `of ${cfg.setReps} reps` : "reps"} · best ${session.best}`);
     if (ex.isHold) return;
-    $("#live-reps").textContent = isSet
-      ? `Reps: ${session.reps.length}/${cfg.setReps}`
-      : `Reps: ${session.reps.length} · Good: ${session.goodReps}${cfg.goal ? "/" + cfg.goal : ""}`;
+    $("#live-reps").textContent = isSet ? `${session.reps.length}/${cfg.setReps}` : `${session.reps.length}`;
+    if (!isSet) $("#live-sub").textContent = goodText(session.goodReps, cfg.goal);
   }
 
   /** Show a message on the tip line for a moment (frames would overwrite it otherwise). */
@@ -872,18 +875,25 @@ function dropBadge() {
 let badgeAt = null, stopBadge = null;
 function setBadge(score) {
   stopBadge?.();
+  const badge = $("#grade-badge"), mark = $("#grade-mark");
   if (score == null) {
     badgeAt = null;
     $("#grade-letter").textContent = "–";
     $("#grade-letter").style.color = "";
     $("#grade-num").textContent = "";
+    badge.style.removeProperty("--gc");
+    mark.style.opacity = "0";
     return;
   }
+  // The number and letter in the score's colour; a bead rides the F-to-A scale to it.
   const show = (x) => {
     const n = Math.round(Math.max(0, Math.min(100, x)));
     $("#grade-letter").textContent = gradeLetter(n);
     $("#grade-letter").style.color = gradeVar(n);
     $("#grade-num").textContent = n;
+    badge.style.setProperty("--gc", gradeVar(n));
+    mark.style.left = `${Math.max(0, Math.min(100, x)).toFixed(1)}%`;
+    mark.style.opacity = "1";
     badgeAt = x;
   };
   stopBadge = spring(badgeAt ?? score, score, show, { stiffness: 220, damping: 18 });
@@ -899,6 +909,11 @@ function addChip(score, good) {
   host.appendChild(chip);
   slide(chip, { from: [36, 0], to: [0, 0], opacity: [0, 1], duration: 340, ease: EASE.outBack, strength: 1 });
   while (host.children.length > 8) host.removeChild(host.firstChild);
+}
+
+/** Practice's good-rep count under the readouts: "2 good of 3". */
+function goodText(good, goal) {
+  return `${good} good${goal ? ` of ${goal}` : ""}`;
 }
 
 function goalText(ex, cfg) {
