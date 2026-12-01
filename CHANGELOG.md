@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.28.0 — 2026-12-01
+
+### A tidier trainer menu
+- Your average, streak and total reps now sit together in one panel with
+  the week's training days under them, so the column beside the exercise
+  ring is shorter and easier to read.
+
 ## 2.27.0 — 2026-12-01
 
 ### A clearer screen while you train

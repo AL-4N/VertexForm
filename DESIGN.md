@@ -100,6 +100,11 @@ its exact colour):
   the good-rep count under them and the rep chips as boxed readings. The
   panels are dark glass with a hairline so they read over any picture.
   (The clock's stopwatch emoji went with it.)
+- The menu's side column is numbered panels that end with the ring: this
+  session (only as tall as its contents), nearest unlocks, the challenge,
+  and "Your numbers", one panel of three mono readouts (your average in
+  its grade colour, your streak in days, your total reps) with the week's
+  dots under them, where there used to be three loose stat cards.
 - Buttons: on hover a circle of ink grows from where the pointer came in
   until it fills the button, and shrinks back toward where it left
   (`js/ui/hover-fill.js` + `.btn::before` clip-path). Every button fills

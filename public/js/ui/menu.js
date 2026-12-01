@@ -256,7 +256,8 @@ function renderSidebar() {
   if (avg != null) $("#global-avg").style.color = gradeVar(avg);
   rollTo($("#total-reps"), store.stats.totalReps ?? 0);
   const streak = dayStreak();
-  $("#day-streak").textContent = streak ? `${streak} day${streak === 1 ? "" : "s"}` : "0";
+  $("#day-streak").textContent = String(streak);           // days in a row (its label: "Streak")
+  $("#day-streak").title = `${streak} day${streak === 1 ? "" : "s"} in a row`;
   // The week under it: a dot for each of the last 7 days, filled on days you
   // trained. The first time it shows, the days pop in one after another.
   const week = $("#day-week");

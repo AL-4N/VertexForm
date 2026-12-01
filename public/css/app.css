@@ -1466,3 +1466,16 @@ h2.label .dim { color: var(--text-faint); }
 @media (orientation: portrait), (max-width: 700px) {
   .live-tip { bottom: calc(var(--safe-bottom) + 9.2rem); }   /* clear of the readouts card (three readings, a line, the chips) */
 }
+
+/* ── The menu's side column (Dec 2026) ────────────────────
+   Your average, streak and total reps are one numbered panel of three mono
+   readouts with the week's dots under them, not three loose cards, so the
+   column ends with the ring. This session's empty card is only as tall as
+   its two lines. */
+.sidebar .session-card:has(> p.dim:only-child) { min-height: 0; }
+.menu-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: .2rem; }
+.mn { display: grid; align-content: end; gap: .3rem; padding: 0 .8rem; border-left: 1px solid var(--border); }
+.mn:first-child { padding-left: 0; border-left: 0; }
+.mn-k { font-family: var(--mono); font-size: .6rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--text-faint); }
+.menu-nums .big-stat { font-size: 1.75rem; line-height: 1; letter-spacing: -.03em; }
+.menu-nums .week { grid-column: 1 / -1; margin-top: 1rem; padding-top: .85rem; border-top: 1px solid var(--border); }
