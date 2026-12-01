@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.23.1 — 2026-11-30
+
+### Checked in Safari
+- The site and the trainer were tested in Safari's engine: every page loads
+  cleanly and looks as it does in Chrome.
+- "Conditioning" in the skill paths no longer breaks in the middle of the
+  word.
+- Picking an exercise or a skill path now always shows the next screen
+  within about a second and a half, even if the browser holds up the
+  animation that leads into it.
+
 ## 2.23.0 — 2026-11-30
 
 ### Made for phones

@@ -137,7 +137,7 @@ local). `npm test` must pass first, as always.
 |---|---|
 | `npm run dev` | Serve `public/` at :8080 |
 | `npm test` | 20 unit and engine suites, about 520 checks |
-| `npm run test:e2e` | Playwright browser suite (27 tests; `E2E_CHANNEL=chrome` uses installed Chrome) with Chromium's fake camera. Subset: `node tests/e2e/run.mjs "regex"`. Against the live site: `E2E_BASE=https://vertexform.alan-ht-wang.workers.dev npm run test:e2e` |
+| `npm run test:e2e` | Playwright browser suite (27 tests; `E2E_CHANNEL=chrome` uses installed Chrome; `E2E_BROWSER=webkit` runs 25 of them on Safari's engine) with Chromium's fake camera. Subset: `node tests/e2e/run.mjs "regex"`. Against the live site: `E2E_BASE=https://vertexform.alan-ht-wang.workers.dev npm run test:e2e` |
 | `npm run sw` | Refresh `public/sw.js` (precache list + version) |
 | `npm run voice` | Render new or changed coach phrases with Kokoro into `public/audio/` (`--voice af_heart` for one voice). About 1 s per clip on CPU; voices can run in parallel processes |
 | `npm run eval:angles` | 2D vs 3D angle accuracy on the simulator and on any `tests/fixtures/*` recordings |

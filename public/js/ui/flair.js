@@ -58,11 +58,14 @@ export async function morphInto({ from, figure, figureLoop = null, open, screen,
     else fly.innerHTML = figure.tagName.toLowerCase() === "svg" ? figure.outerHTML : figure.innerHTML;
   }
   const radius = getComputedStyle(from).borderRadius || "14px";
+  // Never wait on an animation for long: if the browser stalls its timeline
+  // (a page it thinks is hidden), the screen still shows in time.
+  const within = (ms, ...ps) => Promise.race([Promise.all(ps), new Promise((r) => setTimeout(r, ms))]);
   try {
     // Lift the card: a small pop where it is.
     const lifted = { left: c.left - 6, top: c.top - 6, width: c.width + 12, height: c.height + 12 };
     if (fly) fly.animate([rect(f, "0px"), rect({ left: f.left - 4, top: f.top - 6, width: f.width + 8, height: f.height + 8 }, "0px")], { duration: 260, easing: POP, fill: "forwards" });
-    await box.animate([rect(c, radius), rect(lifted, radius)], { duration: 260, easing: POP, fill: "forwards" }).finished;
+    await within(600, box.animate([rect(c, radius), rect(lifted, radius)], { duration: 260, easing: POP, fill: "forwards" }).finished);
 
     // Lay the new screen out unseen and find where things land.
     open();
@@ -78,7 +81,7 @@ export async function morphInto({ from, figure, figureLoop = null, open, screen,
       const mid = { left: (f.left + tf.left) / 2, top: Math.min(f.top, tf.top) - 40, width: (f.width + tf.width) / 2, height: (f.height + tf.height) / 2 };
       moves.push(fly.animate([rect(f, "0px"), { ...rect(mid, "0px"), offset: 0.55 }, rect(tf, "0px")], { duration: 760, easing: TRAVEL, fill: "forwards" }).finished);
     }
-    await Promise.all(moves);
+    await within(1400, ...moves);
 
     // Hand over to the real screen; the rest drops in like dominoes.
     screen.style.visibility = "";
@@ -86,7 +89,7 @@ export async function morphInto({ from, figure, figureLoop = null, open, screen,
       [{ opacity: 0, transform: "perspective(800px) rotateX(-55deg) translateY(-12px)", transformOrigin: "50% 0" },
        { opacity: 1, transform: "perspective(800px) rotateX(0) translateY(0)", transformOrigin: "50% 0" }],
       { duration: 560, delay: 40 + k * 80, easing: POP, fill: "backwards" }));
-    await Promise.all([box, fly].filter(Boolean).map((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: CURVE.outQuad, fill: "forwards" }).finished));
+    await within(600, ...[box, fly].filter(Boolean).map((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: CURVE.outQuad, fill: "forwards" }).finished));
   } finally {
     box.remove();
     stopFly();

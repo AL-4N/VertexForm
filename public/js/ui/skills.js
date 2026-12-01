@@ -138,8 +138,10 @@ async function zoomIntoTree(card, id) {
     list.querySelector(".app-header")?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: CURVE.outCubic, fill: "forwards" });
     box.animate([{ clipPath: inset(m, 6), boxShadow: "0 0 0 0 rgba(46,229,157,0)" }, { boxShadow: "0 0 60px 2px rgba(46,229,157,.25)", offset: 0.55 }, { clipPath: inset(t, radius), boxShadow: "0 0 0 0 rgba(46,229,157,0)" }],
       { duration: D, easing: CURVE.inOutCubic, fill: "forwards" });
-    await mini.animate([{ transform: `translate(${mx}px, ${my}px) scale(${s0})`, opacity: 1 }, { opacity: 1, offset: 0.8 }, { transform: `translate(0, 0) scale(${s1})`, opacity: 0 }],
-      { duration: D, easing: CURVE.inOutCubic, fill: "forwards" }).finished;
+    // (Never wait on an animation for long: a stalled timeline mustn't leave the screen hidden.)
+    const within = (ms, p) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]);
+    await within(D + 600, mini.animate([{ transform: `translate(${mx}px, ${my}px) scale(${s0})`, opacity: 1 }, { opacity: 1, offset: 0.8 }, { transform: `translate(0, 0) scale(${s1})`, opacity: 0 }],
+      { duration: D, easing: CURVE.inOutCubic, fill: "forwards" }).finished);
 
     // Landed: the real screen takes over where the panel is, the tree grows,
     // and the header and the skill panel assemble round it (screen-fx.js).
@@ -147,7 +149,7 @@ async function zoomIntoTree(card, id) {
     tree3d?.play?.();
     if (!tree3d) { grow = true; drawEdges(); }
     enterScreen(screen, { dir: "forward", from: null, open: false });
-    await box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: CURVE.outQuad, fill: "forwards" }).finished;
+    await within(600, box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: CURVE.outQuad, fill: "forwards" }).finished);
   } finally {
     box?.remove();
     holdTree = false;

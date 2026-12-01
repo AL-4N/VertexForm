@@ -627,6 +627,14 @@ The stick figures (`js/figures/`) are the main visual. Keep them consistent:
   the header links; it rests as a 44px strip and pops out over the page.
 - 860px and down: header links hide. 480px and down: Settings is just a gear.
 - Every page works at 375px wide with no sideways scroll.
+- Safari is checked (Nov 2026, Playwright's WebKit 26.6): every page at
+  390 and 1440 px loads with no errors or overflow, the scenes, WebGL
+  (half-float ink, bloom), clip-path reveals and the trainer's 3D tree
+  render as in Chrome, and the e2e suite passes on it
+  (`E2E_BROWSER=webkit`). Firefox is not checked yet.
+- Long single words never break mid-word: the skill path names are
+  separate letter spans, so a long one ("Conditioning") is sized to fit
+  its column (container units) instead of wrapping.
 - Phones are designed, not a fallback (Nov 2026): under 1000 px the hero's
   figure fills the first screen (about two thirds of it, in its cone of
   light) and the headline sits over the foot of its stage on a fade; at

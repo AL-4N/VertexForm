@@ -22,7 +22,7 @@ How it looks, sounds and reads (colours, type, figures, motion, writing rules):
 ## Commands
 - `npm run dev` — serve `public/` at http://localhost:8080 (`?debug` for the readout + landmark recorder, `?cpu` to skip the GPU)
 - `npm test` — all unit/engine suites (must pass before every commit)
-- `npm run test:e2e` — Playwright browser suite (first time: `npx playwright install chromium`); pass a regex to run a subset: `node tests/e2e/run.mjs "camera"`; `E2E_CHANNEL=chrome` uses the installed Google Chrome instead
+- `npm run test:e2e` — Playwright browser suite (first time: `npx playwright install chromium`); pass a regex to run a subset: `node tests/e2e/run.mjs "camera"`; `E2E_CHANNEL=chrome` uses the installed Google Chrome instead; `E2E_BROWSER=webkit` runs it on Safari's engine (`npx playwright install webkit`; WebKit's mock camera, 2 Chromium-only tests skipped). Playwright's WebKit screenshots paint CSS 3D flat (`perspective` ignored), so judge the rings and other CSS 3D in Chrome; WebGL renders fine
 - `npm run sw` — **run after changing any file in `public/`**: refreshes the precache list + content-hash version in `public/sw.js` (`tests/pwa.test.mjs` fails otherwise; a missing file there breaks offline loading)
 - `npm run voice` — render new/changed coach phrases with Kokoro (incremental; first run downloads ~90 MB model). **Any new spoken text must be added to `coaching.js` (and so to `js/phrases.js`) and rendered**, or `tests/voice.test.mjs` fails. Then `npm run sw`.
 - `npm run eval:angles` — 2D vs 3D angle accuracy on the simulator and on `tests/fixtures/*`

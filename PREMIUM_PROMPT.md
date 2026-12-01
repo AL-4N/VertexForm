@@ -152,9 +152,11 @@ tools above before fixing.
   first screen, swipe rows for exercises and modes, page 3,000 px
   shorter), phase 7 (bloom, light cone, dust, reflection, depth field,
   grain and vignette), phase 8 checked (reduced motion, no WebGL and
-  keyboard focus all pass).
-- Open: phase 3 (Safari and Firefox never checked: needs WebKit installed
-  for Playwright, or the owner opening the site in Safari), phase 5/6 art
+  keyboard focus all pass), phase 3 for Safari (WebKit 26.6: every page
+  clean at 390 and 1440 px, scenes and WebGL match Chrome, e2e passes
+  with `E2E_BROWSER=webkit`; fixed a mid-word break in "Conditioning" and
+  a screen that could stay hidden if an animation stalled).
+- Open: Firefox (not installed for Playwright), phase 5/6 art
   direction against the references, phase 9 final sweep, the 4× throttled
   scroll (about 40% of frames still slow: the page animates a lot at once).
 

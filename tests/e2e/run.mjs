@@ -3,6 +3,8 @@
  *     npm run test:e2e          (first time: npx playwright install chromium)
  *     E2E_BASE=https://your-site.workers.dev npm run test:e2e   (test the deployed site)
  *     E2E_CHANNEL=chrome npm run test:e2e   (use the installed Google Chrome, no download)
+ *     E2E_BROWSER=webkit npm run test:e2e   (Safari's engine: npx playwright install webkit; WebKit's
+ *                                            mock camera stands in, two Chromium-only tests are skipped)
  *
  * The camera is Chromium's fake one: a synthetic test pattern by default
  * (two fake cameras, so switching can be tested), or your own clips from
@@ -17,7 +19,7 @@ import fs from "node:fs";
 import path from "node:path";
 import http from "node:http";
 import { execFileSync } from "node:child_process";
-import { chromium } from "playwright";
+import { chromium, webkit } from "playwright";
 import ffmpeg from "ffmpeg-static";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..", "..");
@@ -64,10 +66,16 @@ let pass = 0, fail = 0;
 const results = [];
 const browsers = new Map();
 const CHANNEL = process.env.E2E_CHANNEL ? { channel: process.env.E2E_CHANNEL } : {};
+/** E2E_BROWSER=webkit runs the suite on Safari's engine (npx playwright install webkit). It has no
+ *  fake camera from a file, so tests marked `chromiumOnly` (they need a scripted camera feed) are skipped. */
+const WEBKIT = process.env.E2E_BROWSER === "webkit";
+/** Safari's Tab skips buttons and links by default; Option+Tab reaches them (as a keyboard user would set it). */
+const TAB = WEBKIT ? "Alt+Tab" : "Tab";
+const launch = (opts = {}) => (WEBKIT ? webkit.launch() : chromium.launch({ ...CHANNEL, ...opts }));
 async function browserFor(video = PATTERN, devices = 2) {
   const key = `${video}|${devices}`;
   if (!browsers.has(key)) {
-    browsers.set(key, await chromium.launch({ ...CHANNEL, args: [
+    browsers.set(key, await launch({ args: [
       `--use-fake-device-for-media-stream=device-count=${devices}`, "--use-fake-ui-for-media-stream",
       ...(video ? [`--use-file-for-fake-video-capture=${video}`] : []), "--autoplay-policy=no-user-gesture-required",
     ] }));
@@ -78,7 +86,7 @@ async function browserFor(video = PATTERN, devices = 2) {
 /** A fresh, isolated page. opts: { camera: true|false, storage: object|null, onboarded, viewport, video, boot }
  *  boot: let the homepage's calibration intro play (it's skipped otherwise, as on a second visit). */
 async function newPage({ camera = true, storage = undefined, onboarded = true, viewport = { width: 1280, height: 800 }, video, browser, boot = false } = {}) {
-  const b = browser ?? (camera ? await browserFor(video) : await chromium.launch(CHANNEL));
+  const b = browser ?? (camera ? await browserFor(video) : await launch());
   if (!camera && !browser) browsers.set(`nocam${Math.random()}`, b);
   const ctx = await b.newContext({ viewport, permissions: camera ? ["camera"] : [], acceptDownloads: true, serviceWorkers: "block" });
   const seed = storage === undefined ? { settings: { onboarded, voice: false } } : storage;
@@ -97,8 +105,9 @@ async function newPage({ camera = true, storage = undefined, onboarded = true, v
   return page;
 }
 
-async function test(name, fn) {
+async function test(name, fn, { chromiumOnly = false } = {}) {
   if (ONLY && !ONLY.test(name)) return;
+  if (chromiumOnly && WEBKIT) { console.log(`SKIP  ${name.padEnd(64)} needs Chromium`); return; }
   const t0 = Date.now();
   const pages = [];
   const make = async (o) => { const p = await newPage(o); pages.push(p); return p; };
@@ -319,7 +328,7 @@ await test("Live: camera starts, pause / mute / gym / mirror, Back turns it off"
   await page.click("#mode-practice");
   await waitLive(page);
   const dbg = await page.evaluate(() => window.__vfDebug);
-  assert(/fake_device_0/.test(dbg.camera) && /^\d+×\d+$/.test(dbg.res) && dbg.model, `debug readout: ${JSON.stringify(dbg)}`);
+  assert(/fake_device_0|Mock video device/.test(dbg.camera) && /^\d+×\d+$/.test(dbg.res) && dbg.model, `debug readout: ${JSON.stringify(dbg)}`);
   assert(await page.isVisible("#live-tip"), "tip line missing");
   await page.click("#live-pause");
   assert(await page.isVisible("#paused"), "pause overlay missing");
@@ -583,7 +592,7 @@ await test("Keyboard only: open an exercise, start, Esc back, settings pills", a
   await page.evaluate(() => { window.__vf.cfg.countdown = 0; });
   let found = false;
   for (let i = 0; i < 12 && !found; i++) {
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(TAB);
     found = await page.evaluate(() => document.activeElement?.classList.contains("ex-card"));
   }
   assert(found, "Tab never reached an exercise card");
@@ -592,7 +601,7 @@ await test("Keyboard only: open an exercise, start, Esc back, settings pills", a
   await page.keyboard.press("Enter");
   await page.waitForSelector("#screen-mode.active");
   let onPractice = false;
-  for (let i = 0; i < 6 && !onPractice; i++) { await page.keyboard.press("Tab"); onPractice = await page.evaluate(() => document.activeElement?.id === "mode-practice"); }
+  for (let i = 0; i < 6 && !onPractice; i++) { await page.keyboard.press(TAB); onPractice = await page.evaluate(() => document.activeElement?.id === "mode-practice"); }
   assert(onPractice, "Tab didn't reach Practice");
   await page.keyboard.press("Enter");
   await waitLive(page);
@@ -629,7 +638,7 @@ await test("Fake camera from a video file (ffmpeg → .y4m) feeds the app", asyn
   assert((await page.evaluate(() => window.__vfDebug.res)) === "640×360", "the video file isn't the camera");
   await page.click("#live-back");
   await assertCameraOff(page, "after the file-camera test");
-});
+}, { chromiumOnly: true });
 
 await test("Offline: after one visit the trainer and pose model work offline", async (make) => {
   const browser = await browserFor(PATTERN);
@@ -655,7 +664,7 @@ await test("Offline: after one visit the trainer and pose model work offline", a
     assert(await page.isVisible("h1"), "the site didn't load offline");
     assert(!page.errors.length, page.errors.join("; "));
   } finally { await ctx.close(); }
-});
+}, { chromiumOnly: true });   // Playwright's WebKit can't load pages through a service worker offline
 
 /* ═══════════════════════ Your videos ═══════════════════════ */
 

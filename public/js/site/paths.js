@@ -60,7 +60,7 @@ function slideHTML(p, i, n) {
       </a>
       <div class="pc-info">
         <span class="pc-n">N°${pad(i + 1)} / ${pad(n)}</span>
-        <h3 aria-label="${p.name}">${[...p.name].map((c, k) => `<span class="pc-ch" style="--k:${k}" aria-hidden="true">${c}</span>`).join("")}</h3>
+        <h3 aria-label="${p.name}" style="--len:${p.name.length}">${[...p.name].map((c, k) => `<span class="pc-ch" style="--k:${k}" aria-hidden="true">${c}</span>`).join("")}</h3>
         <span class="pc-tags"><span>${p.steps.length} skills</span><span>${tracked} tracked</span><span>${p.done} unlocked</span></span>
         <a class="btn btn-ghost" href="${href}">Open the ${p.name.toLowerCase()} tree</a>
       </div>
