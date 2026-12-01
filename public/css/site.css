@@ -1476,3 +1476,26 @@ html.booting .boot-word b, .boot.closing .boot-word b { animation: boot-rise .95
    size they keep while skipped is exact and nothing below them moves. The
    pinned sections grow after load, so they always render. */
 .scenes main > section.scene-plain { content-visibility: auto; contain-intrinsic-block-size: auto 150svh; }
+
+/* ── Phones, designed (Nov 2026) ──
+   The hero's figure fills the first screen with the headline over the foot
+   of its stage; long stacks of cards become rows you swipe, snapping card by
+   card, edge to edge, the next card peeking in so the row reads as one. */
+@media (max-width: 999.98px) {
+  .hero-tag { order: 1; }
+  .hero-scene { order: 2; height: min(68svh, 560px); margin: 0 0 calc(-1 * min(16svh, 130px)); }
+  .hero-scene::after { content: ""; position: absolute; inset: auto 0 0; height: 42%; pointer-events: none; background: linear-gradient(0deg, var(--tone, #090d1c) 18%, transparent); }
+  .hero-copy { order: 3; position: relative; z-index: 2; }
+  .hero-side { order: 4; }
+}
+@media (max-width: 620px) {
+  .ex-grid, .mini-plates, .modes {
+    display: flex; gap: .75rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+    margin-inline: calc(-1 * var(--gutter)); padding: 0 var(--gutter) .6rem; scroll-padding-inline: var(--gutter);
+    border: 0; scrollbar-width: none;
+  }
+  .ex-grid::-webkit-scrollbar, .mini-plates::-webkit-scrollbar, .modes::-webkit-scrollbar { display: none; }
+  .ex-grid > .ex-card, .ex-grid > .ex-card.ex-wide { flex: 0 0 80vw; scroll-snap-align: start; border: 1px solid var(--line); }
+  .mini-plates > li { flex: 0 0 42vw; scroll-snap-align: start; }
+  .modes > .mode { flex: 0 0 84vw; scroll-snap-align: start; }
+}

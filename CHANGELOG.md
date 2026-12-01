@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.23.0 — 2026-11-30
+
+### Made for phones
+- On a phone, the figure now fills the first screen with the headline over
+  it, and the exercises and training modes are rows you swipe through
+  instead of long stacks of cards, so the page is much shorter.
+
 ## 2.22.2 — 2026-11-30
 
 ### Faster first screens

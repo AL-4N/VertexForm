@@ -627,6 +627,13 @@ The stick figures (`js/figures/`) are the main visual. Keep them consistent:
   the header links; it rests as a 44px strip and pops out over the page.
 - 860px and down: header links hide. 480px and down: Settings is just a gear.
 - Every page works at 375px wide with no sideways scroll.
+- Phones are designed, not a fallback (Nov 2026): under 1000 px the hero's
+  figure fills the first screen (about two thirds of it, in its cone of
+  light) and the headline sits over the foot of its stage on a fade; at
+  620 px and below the exercise cards, the smaller exercise figures and the
+  training modes are rows you swipe, snapping card by card, edge to edge,
+  the next card peeking in. The homepage is about 3,000 px shorter on a
+  phone.
 - Phones (480px and down) in the trainer: header buttons never wrap (the
   title wraps and centres; a row of actions drops below it), option rows
   put the label above its choices, and the menu's links scroll in one row.
