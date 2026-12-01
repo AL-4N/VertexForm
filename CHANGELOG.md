@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.29.0 — 2026-12-01
+
+### The workout builder, redrawn
+- Each step shows the exercise's figure next to its number, and a line under
+  the steps adds the routine up as you build it: exercises, total reps,
+  seconds held and rests.
+- Saved routines list their steps more compactly.
+
 ## 2.28.0 — 2026-12-01
 
 ### A tidier trainer menu

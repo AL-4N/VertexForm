@@ -11,6 +11,7 @@ import {
 } from "../circuit.js";
 import { $, $$, toast, confirmAction } from "./components.js";
 import { slide, EASE } from "./motion.js";
+import { renderPictos } from "../figures/pictos.js";
 
 const DEFAULT_STEPS = [
   { exercise: "Squat", amount: 10 },
@@ -55,6 +56,7 @@ export function wireWorkouts(start) {
     draft.steps.splice(Number(b.dataset.remove), 1);
     renderSteps();
   });
+  $("#step-list").addEventListener("input", (e) => { if (e.target.matches("input")) { readForm(); renderTotal(); } });
   $("#step-list").addEventListener("change", (e) => {
     if (e.target.matches("select")) { readForm(); renderSteps(); }   // unit may change (plank = seconds)
   });
@@ -106,7 +108,7 @@ function renderRoutines() {
       <div class="routine">
         <div>
           <strong>${esc(r.name)}</strong>
-          <p class="dim">${r.steps.map((s) => esc(describeStep(s))).join(" · ")}${r.rest ? ` · ${r.rest} s rest` : ""}</p>
+          <p class="dim">${r.steps.map((s) => esc(describeStep(s))).join(" · ")}${r.rest ? ` · ${r.rest}&nbsp;s rest` : ""}</p>
         </div>
         <div class="routine-actions">
           <button class="btn primary" data-act="start" data-i="${i}">Start</button>
@@ -127,6 +129,7 @@ function renderSteps() {
   $("#step-list").innerHTML = draft.steps.map((s, i) => `
     <li class="step">
       <label class="sr-only" for="step-ex-${i}">Exercise ${i + 1}</label>
+      <span class="step-pic picto" data-picto="${esc(s.exercise)}" data-picto-plain aria-hidden="true"></span>
       <select id="step-ex-${i}" class="text-input">
         ${EXERCISES.map((e) => `<option${e === s.exercise ? " selected" : ""}>${e}</option>`).join("")}
       </select>
@@ -135,6 +138,22 @@ function renderSteps() {
       <span class="dim step-unit">${unitFor(s.exercise)}</span>
       <button type="button" class="btn ghost" data-remove="${i}" aria-label="Remove ${esc(s.exercise)}" ${draft.steps.length <= 1 ? "disabled" : ""}>Remove</button>
     </li>`).join("");
+  renderPictos($("#step-list"));
+  renderTotal();
+}
+
+/** The routine in totals, from the builder as it stands: "3 exercises · 18 reps · 30 s held · 2 rests of 60 s". */
+function renderTotal() {
+  const n = draft.steps.length;
+  const sum = (unit) => draft.steps.filter((s) => unitFor(s.exercise) === unit).reduce((a, s) => a + (Number(s.amount) || 0), 0);
+  const reps = sum("reps"), secs = sum("seconds"), rests = draft.rest ? n - 1 : 0;
+  const rest = draft.rest >= 120 ? `${draft.rest / 60}\u00a0min` : `${draft.rest}\u00a0s`;
+  $("#step-total").textContent = [
+    `${n} exercise${n === 1 ? "" : "s"}`,
+    reps ? `${reps}\u00a0reps` : "",
+    secs ? `${secs}\u00a0s held` : "",
+    rests ? `${rests} rest${rests === 1 ? "" : "s"} of ${rest}` : n > 1 ? "no rest" : "",
+  ].filter(Boolean).join(" · ");
 }
 
 function renderRest() {
@@ -143,6 +162,7 @@ function renderRest() {
     b.classList.toggle("on", on);
     b.setAttribute("aria-pressed", String(on));
   });
+  renderTotal();
 }
 
 /** Pull the form's values into the draft (amounts normalised to their unit's limits). */

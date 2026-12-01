@@ -163,7 +163,8 @@ tools above before fixing.
   like the homepage's sections, Settings and Workouts in two columns;
   History rebuilt as an instrument board, Results in the instrument's mono,
   the setup screen a control panel, the live HUD an instrument, the
-  menu's side column numbered panels with one readout panel.
+  menu's side column numbered panels with one readout panel, the workout
+  builder a programme sheet. Every trainer screen has had its pass.
 - Open: Firefox (not installed for Playwright), more of phase 5/6 art
   direction against the references, phase 9 final sweep, the 4× throttled
   scroll (about 40% of frames still slow: the page animates a lot at once).

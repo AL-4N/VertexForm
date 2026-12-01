@@ -105,6 +105,12 @@ its exact colour):
   and "Your numbers", one panel of three mono readouts (your average in
   its grade colour, your streak in days, your total reps) with the week's
   dots under them, where there used to be three loose stat cards.
+- The workout builder is a programme sheet (`ui/workouts.js`): each step a
+  ruled row with its number in mono, the exercise's figure (plain strokes),
+  its choice and the amount in mono with its unit; under the steps the
+  routine's real totals in mono ("3 EXERCISES · 20 REPS · 60 S HELD · 2
+  RESTS OF 2 MIN"), updated as you type. Saved routines are ruled entries,
+  their steps in mono. Figures hide on phones (480 px and down).
 - Buttons: on hover a circle of ink grows from where the pointer came in
   until it fills the button, and shrinks back toward where it left
   (`js/ui/hover-fill.js` + `.btn::before` clip-path). Every button fills
