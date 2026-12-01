@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.22.2 — 2026-11-30
+
+### Faster first screens
+- On a phone, the trainer's first screen now appears in about half the
+  time, and the homepage's text no longer jumps as its fonts arrive.
+
 ## 2.22.1 — 2026-11-28
 
 ### Smoother frames

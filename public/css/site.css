@@ -60,8 +60,8 @@
 
   --live: var(--g100);            /* set live by the hero demo */
 
-  --display: "Unbounded", system-ui, sans-serif;
-  --body:    "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Unbounded", "Unbounded Fallback", system-ui, sans-serif;
+  --body: "Instrument Sans", "Instrument Sans Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
   /* Measurements read like an instrument; coach notes look handwritten. */
   --mono:    ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --hand:    "Bradley Hand", "Segoe Print", "Ink Free", "Chalkboard SE", "Comic Neue", cursive;

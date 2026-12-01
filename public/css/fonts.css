@@ -9,3 +9,11 @@
 @font-face { font-family: "Instrument Sans"; font-weight: 500; font-display: swap; src: url("../fonts/instrument-sans-latin-500-normal.woff2") format("woff2"); }
 @font-face { font-family: "Instrument Sans"; font-weight: 600; font-display: swap; src: url("../fonts/instrument-sans-latin-600-normal.woff2") format("woff2"); }
 @font-face { font-family: "Instrument Sans"; font-weight: 700; font-display: swap; src: url("../fonts/instrument-sans-latin-700-normal.woff2") format("woff2"); }
+
+/* Fallbacks sized to match (measured against the real fonts, Nov 2026), so
+   text takes the same room before and after the web fonts arrive: no layout
+   shift when they swap in. Overrides are divided by size-adjust. */
+@font-face { font-family: "Unbounded Fallback"; font-weight: 400 599; src: local("Arial"), local("Helvetica"); size-adjust: 135.9%; ascent-override: 72%; descent-override: 18.4%; line-gap-override: 0%; }
+@font-face { font-family: "Unbounded Fallback"; font-weight: 600 900; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"); size-adjust: 132%; ascent-override: 74.2%; descent-override: 18.9%; line-gap-override: 0%; }
+@font-face { font-family: "Instrument Sans Fallback"; font-weight: 400 599; src: local("Arial"), local("Helvetica"); size-adjust: 100.9%; ascent-override: 96.1%; descent-override: 24.8%; line-gap-override: 0%; }
+@font-face { font-family: "Instrument Sans Fallback"; font-weight: 600 900; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"); size-adjust: 97.8%; ascent-override: 99.2%; descent-override: 25.6%; line-gap-override: 0%; }

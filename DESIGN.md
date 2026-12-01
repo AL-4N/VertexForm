@@ -640,8 +640,16 @@ The stick figures (`js/figures/`) are the main visual. Keep them consistent:
   homepage's header and footer (`tools/page-shell.mjs`); the 404 is a
   single centred block on the drafting grid with a solid homepage button
   and two outlined ones, every path absolute.
-- Fonts used above the fold are preloaded in each page's head, so text
-  never reflows as they arrive (keep layout shift under 0.1).
+- Fonts used above the fold are preloaded in each page's head (the
+  homepage: Unbounded 800, 700, 500 and Instrument Sans 400; the trainer:
+  Unbounded 700, 600 and Instrument Sans 400, 600), and each family has a
+  fallback sized to match it (`css/fonts.css`: Arial with size-adjust and
+  metric overrides, measured against the real fonts), so text takes the
+  same room before and after the web fonts arrive. Measured Nov 2026:
+  homepage layout shift 0.03 on desktop (was 0.14), the trainer's first
+  screen at 1.5 s on a 4G phone (was 3.9 s: its static title used to wait
+  for JavaScript as a skeleton). Module preloading was tried and dropped:
+  on a slow phone it took bandwidth from the CSS and fonts.
 - Share card: `public/og.png` (1200 by 630), drawn by `tools/make-og.mjs`
   from the real exercise count. Canonical and share URLs are the clean
   ones (`/exercises`, not `/exercises.html`: Cloudflare redirects those).
