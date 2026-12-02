@@ -16,7 +16,7 @@
  * and old ones are deleted on activate. Updates are never stuck.
  */
 
-const VERSION = "a69619c95752";
+const VERSION = "0740988894d1";
 const PRECACHE = [
   "./",
   "404.html",
@@ -34,6 +34,7 @@ const PRECACHE = [
   "css/transitions.css",
   "data/rep3d.json",
   "exercises.html",
+  "favicon.ico",
   "favicon.svg",
   "fonts/instrument-sans-latin-400-normal.woff2",
   "fonts/instrument-sans-latin-500-normal.woff2",

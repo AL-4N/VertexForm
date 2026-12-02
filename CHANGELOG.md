@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.30.0 — 2026-12-01
+
+### Finishing touches
+- Links to VertexForm shared in chats and posts show a redrawn preview card,
+  in the same style as the homepage.
+- Tabbing through "How it works" with the keyboard scrolls to each step as
+  you reach it, and clicking step 01 no longer lands under the fading title.
+- Browsers that don't use SVG icons get a proper VertexForm icon, and
+  scrollbars and form controls are dark on every page.
+
 ## 2.29.0 — 2026-12-01
 
 ### The workout builder, redrawn

@@ -192,15 +192,24 @@ export async function mountStory(section) {
     if (st.visible && !st.raf) st.raf = requestAnimationFrame(tick);
   }).observe(story);
 
-  // Clicking a step on the meter scrolls to it.
-  story.querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () => {
+  // Clicking a step on the meter scrolls to it. Tabbing onto one does too,
+  // so the step you're on is showing (at the story's start its title card
+  // covers the meter).
+  const goTo = (b) => {
     const r = story.getBoundingClientRect();
     const span = r.height - innerHeight;
-    const top = scrollY + r.top + span * ((Number(b.dataset.goto) + 0.5) / 4);
+    // Land past the title card, which is gone half a screen into the section
+    // (scenes.js), so step 01 never sits under its last fading frame.
+    const clear = scrollY + section.getBoundingClientRect().top + innerHeight * 0.5;
+    const top = Math.max(clear, scrollY + r.top + span * ((Number(b.dataset.goto) + 0.5) / 4));
     const lenis = smoothScroll();
     if (lenis) lenis.scrollTo(top, { duration: 1.1 });
     else scrollTo({ top, behavior: "smooth" });
-  }));
+  };
+  story.querySelectorAll("[data-goto]").forEach((b) => {
+    b.addEventListener("click", () => goTo(b));
+    b.addEventListener("focus", () => { if (b.matches(":focus-visible") && st.step !== Number(b.dataset.goto)) goTo(b); });
+  });
 
   st.shown = st.p = progress();
   draw();

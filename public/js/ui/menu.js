@@ -282,7 +282,7 @@ function renderUnlocks() {
         <span class="dim">${u.left}</span>
         <span class="unlock-bar" aria-hidden="true"><i style="width:${Math.round(u.near * 100)}%;background:${gradeColor(u.near * 100)}"></i></span>
       </div>
-      <button type="button" class="btn" data-train="${u.exercise}" aria-label="Train ${u.exercise.toLowerCase()} for ${u.name}">Train</button>
+      <button type="button" class="btn" data-train="${u.exercise}" aria-label="Train ${u.exercise.toLowerCase()} for the ${u.name} skill">Train</button>
     </div>`).join("") : `<p class="dim">Every tracked skill is unlocked.</p>`;
   host.onclick = (e) => { const b = e.target.closest("[data-train]"); if (b) pickHandler?.(b.dataset.train); };
 }

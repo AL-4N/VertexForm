@@ -165,9 +165,33 @@ tools above before fixing.
   the setup screen a control panel, the live HUD an instrument, the
   menu's side column numbered panels with one readout panel, the workout
   builder a programme sheet. Every trainer screen has had its pass.
-- Open: Firefox (not installed for Playwright), more of phase 5/6 art
-  direction against the references, phase 9 final sweep, the 4× throttled
-  scroll (about 40% of frames still slow: the page animates a lot at once).
+- Phase 9 sweep (Dec 2026): share card redrawn in the hero's language (the
+  old one's knee protractor never drew: `arcPath` returns an object), a
+  real `favicon.ico`, touch icon and both icons on every page, dark
+  `color-scheme`, the 404's focus ring and selection, the manifest's name
+  without a dash, story steps reached by Tab or click land past the title
+  card. Every page at 375 and 1440 px: no errors, no failed requests, no
+  overflow; every focus stop on the homepage and trainer visible, none
+  covered.
+- Open: Firefox (not installed for Playwright), the 4× throttled scroll
+  (about 40% of frames still slow: the page animates a lot at once).
+
+### What a studio would still change (Dec 2026)
+- **Real footage.** Every figure, score and clip is the simulator. Nothing
+  has been checked on a real body and webcam (RECORDING_GUIDE.md), so
+  calibration, and the claim behind the headline, rest on synthetic reps.
+- **Frame budget on slow machines.** Smoke, ink, the depth field, bloom
+  and the scene reveals all run at once. A studio would give each scene a
+  budget and switch the extras off while a reveal plays when frames run
+  long, rather than only dropping bloom.
+- **One motion system.** The homepage moves with GSAP and its scene
+  timings, the trainer with WAAPI (`motion.js`, `flair.js`). Curves are
+  shared (`ease.js`); durations are not. Duration tokens would make the
+  two feel like one product.
+- **Fewer scenes.** Seven full-screen scenes plus the hero and the close
+  is a long scroll. The coaching and training scenes could share one.
+- **Browsers and assistive tech.** Firefox unchecked, no manual VoiceOver
+  pass yet.
 
 ## The plan (phases; ship after each)
 

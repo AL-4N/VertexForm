@@ -11,6 +11,7 @@
    =========================================================== */
 
 :root {
+  color-scheme: dark;              /* native scrollbars and form controls in dark */
   /* Motion curves, named after the easing graphs (js/ui/ease.js; tests/ease.test.mjs keeps them in step). */
   --ease-in-sine: cubic-bezier(.12,0,.39,0);
   --ease-out-sine: cubic-bezier(.61,1,.88,1);

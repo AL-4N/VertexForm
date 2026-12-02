@@ -146,6 +146,7 @@ local). `npm test` must pass first, as always.
 | `node tools/make-whatsnew.mjs` | Regenerate What's new (`public/whats-new.html`) from `CHANGELOG.md` |
 | `node tools/make-privacy.mjs` | Regenerate the Privacy page (`public/privacy.html`) |
 | `node tools/make-og.mjs` | Redraw the share card (`public/og.png`, 1200 by 630) |
+| `node tools/make-favicon.mjs` | Render `public/favicon.ico` (16, 32, 48 px) from `favicon.svg` |
 
 Dev dependencies: `playwright` (Chromium is downloaded by
 `npx playwright install chromium`), `ffmpeg-static` (its install script is

@@ -724,8 +724,18 @@ The stick figures (`js/figures/`) are the main visual. Keep them consistent:
   for JavaScript as a skeleton). Module preloading was tried and dropped:
   on a slow phone it took bandwidth from the CSS and fonts.
 - Share card: `public/og.png` (1200 by 630), drawn by `tools/make-og.mjs`
-  from the real exercise count. Canonical and share URLs are the clean
+  in the hero's language (Dec 2026): the headline in its two weights with
+  "every rep" huge, mono labels in the corners, the squat drawn in light
+  under a cone with its knee protractor (the angle measured from the pose)
+  and a plate caption, the F to A scale with its letters along the foot.
+  The exercise count is the real one. Canonical and share URLs are the clean
   ones (`/exercises`, not `/exercises.html`: Cloudflare redirects those).
+- Icons: `favicon.svg`, plus `favicon.ico` (16, 32 and 48 px, rendered from
+  it by `tools/make-favicon.mjs`) for browsers without SVG icons and
+  anything asking for `/favicon.ico`; every page links both and the
+  touch icon. `color-scheme: dark` on the root, so native scrollbars and
+  form controls are dark. Focus is a 2px lime ring on every page, the 404
+  included; selection is green at 30%.
 
 ## Voice
 

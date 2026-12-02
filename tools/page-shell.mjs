@@ -54,8 +54,10 @@ export function shell({ generator, title, description, active, body, script = "j
 <link rel="stylesheet" href="css/fonts.css" />
 <link rel="stylesheet" href="css/site.css" />
 <link rel="stylesheet" href="css/transitions.css" />
-${reveal}${SPECULATE}<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+${reveal}${SPECULATE}<link rel="icon" href="favicon.ico" sizes="32x32" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
 <link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
 <script>document.documentElement.classList.add("js");</script>
 </head>
 <body data-tone="dark" class="no-rail">
