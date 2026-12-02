@@ -27,6 +27,7 @@ import { mountProgress } from "./progress.js";
 import { mountPageTransitions } from "../page-transition.js";
 import { mountHoverFill } from "../ui/hover-fill.js";
 import { onScroll } from "./scroll-progress.js";
+import { onBudget } from "./budget.js";
 
 function colourScores() {
   // Any element with data-score gets its exact colour on the grade scale.
@@ -56,6 +57,8 @@ document.addEventListener("DOMContentLoaded", () => {
   // and load as plain scripts before this module; everything here still
   // works if they didn't.
   if (window.gsap && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger, ...(window.SplitText ? [SplitText] : []));
+  // The frame budget (budget.js): from level 1 headings and leads arrive as whole blocks (css/site.css "lean mode").
+  onBudget((l) => document.documentElement.classList.toggle("lean", l >= 1));
   mountSmooth();
   mountBoot();                        // the calibration intro, first visit in a session
   stickyNav();

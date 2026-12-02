@@ -173,17 +173,27 @@ tools above before fixing.
   card. Every page at 375 and 1440 px: no errors, no failed requests, no
   overflow; every focus stop on the homepage and trainer visible, none
   covered.
-- Open: Firefox (not installed for Playwright), the 4× throttled scroll
-  (about 40% of frames still slow: the page animates a lot at once).
+- Frame budget (Dec 2026, `site/budget.js`): extras shed in three levels
+  when frames run long, back after good frames. Scroll listeners no longer
+  read layout; nothing restyles at rest (the questions' angle tag and a
+  `body:has()` rule did every frame). A/B against the previous build, same
+  fast scroll, alternating runs: 1× both clean; 4× 8 to 12% vs 9 to 13% of
+  frames over 33 ms (no difference, within noise); 8× 31 to 32% vs 28 to
+  29%, frames over 50 ms 16 to 20 vs 10 to 12. A 4× CPU stays at level 0;
+  8× sheds level 1 about 2 s into a fast scroll. A weak GPU is not
+  measured (this Mac's GPU is fast); the shed extras are the GPU-heavy
+  ones.
+- Open: Firefox (not installed for Playwright). The scroll on a slow CPU is
+  bound by painting and compositing the scenes (the letter reveals were the
+  biggest single part); the rest is spread thin.
 
 ### What a studio would still change (Dec 2026)
 - **Real footage.** Every figure, score and clip is the simulator. Nothing
   has been checked on a real body and webcam (RECORDING_GUIDE.md), so
   calibration, and the claim behind the headline, rest on synthetic reps.
-- **Frame budget on slow machines.** Smoke, ink, the depth field, bloom
-  and the scene reveals all run at once. A studio would give each scene a
-  budget and switch the extras off while a reveal plays when frames run
-  long, rather than only dropping bloom.
+- **Frame budget on slow machines.** Done in Dec 2026 (`site/budget.js`),
+  but only measured with a slowed CPU; it needs a pass on a real
+  low-end laptop with a weak GPU.
 - **One motion system.** The homepage moves with GSAP and its scene
   timings, the trainer with WAAPI (`motion.js`, `flair.js`). Curves are
   shared (`ease.js`); durations are not. Duration tokens would make the

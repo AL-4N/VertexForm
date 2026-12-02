@@ -19,6 +19,7 @@
 
 import { useStage } from "./stage.js";
 import { Ink } from "./ink.js";
+import { onBudget } from "./budget.js";
 
 const SCALE = 0.25;         // the smoke's resolution, as a share of the screen's
 // Ink colours: the grade scale and the cool end of the brand. Never purple.
@@ -112,6 +113,10 @@ export function mountAtmosphere() {
     const ink = reduced ? null : Ink.create(THREE, renderer, { dye: innerWidth < 760 ? 256 : 512 });
     const colours = PALETTE.map((c) => new THREE.Color(c).multiplyScalar(0.085));
     let hue = 0, hueAt = 0, nextDrop = 1.5;
+    // The frame budget (budget.js): level 1 fades the ink out, level 3 holds
+    // the smoke on its last frame. Both come back when the level does.
+    let inkWant = 1, inkMix = 1, still = false;
+    onBudget((l) => { inkWant = l >= 1 ? 0 : 1; still = l >= 3; ctx.request(); });
     const pointer = { x: -9, y: -9, px: 0, py: 0, moved: false, active: false, last: 0 };
     let rect = canvas.getBoundingClientRect();
     if (!reduced) {
@@ -140,7 +145,7 @@ export function mountAtmosphere() {
         r.setRenderTarget(rt); r.clear(); r.render(smokeScene, cam); r.setRenderTarget(null);
       }
       r.render(blitScene, cam);
-      ink?.draw(r, 0.55 + 0.2 * u.uIntensity.value);
+      if (inkMix > 0) ink?.draw(r, (0.55 + 0.2 * u.uIntensity.value) * inkMix);
     });
 
     return (s, dt, t) => {
@@ -156,28 +161,32 @@ export function mountAtmosphere() {
       const recent = pointer.active && performance.now() - pointer.last < 1200 ? 1 : 0;
       u.uPull.value += (recent - u.uPull.value) * Math.min(1, dt * 3);
       u.uPointer.value.set(pointer.x, pointer.y);
-      if (!reduced) u.uTime.value = t;
+      if (!reduced && !still) u.uTime.value = t;
 
-      if (ink) {
+      inkMix += (inkWant - inkMix) * Math.min(1, dt * 3);
+      if (inkMix < 0.01 && !inkWant) inkMix = 0;
+      if (inkMix > 0.99 && inkWant) inkMix = 1;
+      if (ink && inkMix > 0) {
         if (t - hueAt > 1.6) { hueAt = t; hue = (hue + 1) % colours.length; }   // one colour at a time, changing slowly
-        if (pointer.moved) {
+        if (pointer.moved && inkWant) {
           pointer.moved = false;
           const dx = (pointer.x - pointer.px) * (w / Math.max(1, h) >= 1 ? 1 : w / h), dy = pointer.y - pointer.py;
           if (Math.abs(dx) + Math.abs(dy) > 0.0004) ink.splat(pointer.x, pointer.y, dx * 3200, dy * 3200, colours[hue], 0.0011);   // a thin trail
           pointer.px = pointer.x; pointer.py = pointer.y;
         }
         // Scrolling stirs it: a push up or down somewhere across the screen.
-        if (Math.abs(s.velocity) > 160) ink.splat(Math.random(), 0.2 + Math.random() * 0.6, 0, Math.max(-380, Math.min(380, s.velocity * 0.22)), null, 0.012);
+        if (inkWant && Math.abs(s.velocity) > 160) ink.splat(Math.random(), 0.2 + Math.random() * 0.6, 0, Math.max(-380, Math.min(380, s.velocity * 0.22)), null, 0.012);
         // And now and then a drop falls in on its own.
         nextDrop -= dt;
-        if (nextDrop <= 0) {
+        if (nextDrop <= 0 && inkWant) {
           nextDrop = 5 + Math.random() * 4;
           const a = Math.random() * Math.PI * 2;
           ink.splat(0.1 + Math.random() * 0.8, 0.1 + Math.random() * 0.8, Math.cos(a) * 220, Math.sin(a) * 220, colours[Math.floor(Math.random() * colours.length)], 0.0022);
         }
         ink.step(Math.min(dt, 1 / 30));
       }
-      return !reduced && !document.hidden;                        // the smoke and ink keep moving
+      // The smoke and ink keep moving (held still: only while the ink fades out).
+      return !reduced && !document.hidden && (!still || inkMix > 0 || inkWant > 0);
     };
   });
 }

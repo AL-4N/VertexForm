@@ -55,6 +55,9 @@ function framing(clip) {
   return { target: [(x0 + x1) / 2, Math.max(0.35, y1 * 0.45), (z0 + z1) / 2], dist: Math.max(3.4, extent * 2.15) };
 }
 
+/** Set a text node's text if it changed, in place (no new node for the page to restyle). */
+const setText = (node, v) => { if (node.data !== v) node.data = v; };
+
 export async function mountHero3d(root) {
   const canvas = root.querySelector(".hero-canvas");
   const hero = root.closest(".hero") ?? root;
@@ -106,8 +109,16 @@ export async function mountHero3d(root) {
     const rows = [[clip.measure.label, `${Math.round(a3)}°`]];
     if (clip.kind === "hold") rows.push(["Held", `${Math.floor(st.t / 1000)} s`]);
     else rows.push(["Rep", `${Math.min(n + (reduced ? 1 : 2), clip.reps.length)} of ${clip.reps.length}`]);   // the rep under way (the still: the graded one)
-    const html = rows.map(([l, v]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join("");
-    if (card.rows.innerHTML !== html) card.rows.innerHTML = html;
+    // The rows are built when their labels change; after that only a value's
+    // text changes (rebuilding the list every frame cost a style, layout and
+    // paint pass each frame the hero was on screen).
+    const key = rows.map((r) => r[0]).join("|");
+    if (card.rowsKey !== key) {
+      card.rowsKey = key;
+      card.rows.innerHTML = rows.map(([l]) => `<div><dt>${l}</dt><dd> </dd></div>`).join("");
+      card.vals = [...card.rows.querySelectorAll("dd")].map((dd) => dd.firstChild);
+    }
+    rows.forEach(([, v], i) => setText(card.vals[i], v));
   }
   function showScore(score, animate) {
     st.count?.();
@@ -225,7 +236,7 @@ export async function mountHero3d(root) {
     const look = st.yaw + st.aimYaw + st.spin;
     if (view) {
       const yaw = (((look % 360) + 540) % 360) - 180;
-      view.textContent = `VIEW ${yaw.toFixed(1)}°`;
+      setText(view.firstChild ?? view.appendChild(document.createTextNode("")), `VIEW ${yaw.toFixed(1)}°`);
     }
     if (orbit) orbit.style.transform = `rotate(${(-look).toFixed(2)}deg)`;   // the orbit turns with the camera
   }

@@ -20,6 +20,7 @@
  */
 
 import { onScroll } from "./scroll-progress.js";
+import { onBudget } from "./budget.js";
 import { reducedMotion } from "../ui/motion.js";
 import { renderPictos } from "../figures/pictos.js";
 
@@ -71,6 +72,11 @@ export function mountExerciseRing(section = document.getElementById("exercises")
   const N = items.length;
   const st = { auto: 0, scroll: 0, shown: 0, hover: false, focus: null, visible: false, raf: 0, last: 0, R: 600, front: -1 };
   const readN = run.querySelector(".ex-ring-n"), readName = run.querySelector(".ex-ring-name");
+  // The frame budget (budget.js): from level 2 the ring stops turning on its
+  // own (the scroll still turns it), and its loop rests once it settles.
+  let still = false;
+  const wake = () => { if (st.visible && !st.raf && !document.hidden) st.raf = requestAnimationFrame(frame); };
+  onBudget((l) => { still = l >= 2; wake(); });
 
   const size = () => { st.R = Math.max(480, Math.min(680, innerWidth * 0.44)); };
   size();
@@ -80,7 +86,7 @@ export function mountExerciseRing(section = document.getElementById("exercises")
   // A card reached by keyboard turns to the front.
   ring.addEventListener("focusin", (e) => {
     const i = items.findIndex((it) => it.item.contains(e.target));
-    if (i >= 0) st.focus = i;
+    if (i >= 0) { st.focus = i; wake(); }
   });
   ring.addEventListener("focusout", () => { st.focus = null; });
 
@@ -97,7 +103,7 @@ export function mountExerciseRing(section = document.getElementById("exercises")
     st.raf = 0;
     const dt = st.last ? Math.min(0.05, (now - st.last) / 1000) : 1 / 60;
     st.last = now;
-    if (!st.hover && st.focus == null) st.auto += AUTO * dt;
+    if (!st.hover && st.focus == null && !still) st.auto += AUTO * dt;
     let want = st.auto + st.scroll;
     if (st.focus != null) {
       // Turn the shortest way to put the focused card at the front (angle 0).
@@ -124,7 +130,8 @@ export function mountExerciseRing(section = document.getElementById("exercises")
       readN.textContent = String(front + 1).padStart(2, "0");
       readName.textContent = items[front].name;
     }
-    if (st.visible && !document.hidden) st.raf = requestAnimationFrame(frame);
+    const settled = still && st.focus == null && Math.abs(want - st.shown) < 1e-4;
+    if (st.visible && !document.hidden && !settled) st.raf = requestAnimationFrame(frame);
     else st.last = 0;
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden && st.visible && !st.raf) st.raf = requestAnimationFrame(frame); });

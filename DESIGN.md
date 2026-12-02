@@ -410,6 +410,18 @@ The stick figures (`js/figures/`) are the main visual. Keep them consistent:
   layout while it scrolls (no ScrollTrigger; reveals use IntersectionObserver;
   scroll effects write from the one scroll measure), off-screen plain scenes
   are skipped by the browser, and the scene edges have no glow filter.
+  At rest the page does no style, layout or paint work except where
+  something is moving (the hero's figure, the ring turning).
+- **A frame budget** (`site/budget.js`, Dec 2026): on a machine that can't
+  keep up (60% of the last 2.5 seconds on frames slower than 24 ms), the
+  extras step down one at a time and come back after a long run of good
+  frames: first the ink goes and headings and leads arrive as whole blocks
+  instead of letter by letter, then the depth field goes and the exercise
+  ring only turns with the scroll, then the smoke holds still. The figures,
+  the scenes and every score stay. A fast machine never sees it. Measured
+  with the CPU slowed 8× on a fast scroll: frames over 50 ms down by about
+  a third against the previous build, and by half with every extra held
+  off (`?budget=3`).
 - **One scroll measure** (`site/scroll-progress.js`): everything that moves
   with the scroll reads the same 0 to 1 numbers (overall, and per section),
   and the page is measured only when its layout changes, so scrolling never

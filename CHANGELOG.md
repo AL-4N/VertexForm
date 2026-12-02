@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.31.0 — 2026-12-01
+
+### Smoother on slower computers
+- On a computer that can't keep up, the homepage now turns its background
+  effects down step by step (the ink first, then the points in the
+  distance, then the moving smoke) and brings them back once it catches
+  up. Headings arrive whole instead of letter by letter while it's turned
+  down. Fast computers see no change.
+- The homepage does less work while you read: sitting on a section no
+  longer redraws parts of the page every frame.
+- On laptop screens the questions' introduction sits under its heading
+  again, clear of the moving figure beside it.
+
 ## 2.30.0 — 2026-12-01
 
 ### Finishing touches

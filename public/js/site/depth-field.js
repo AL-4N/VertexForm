@@ -17,6 +17,7 @@
  */
 
 import { useStage } from "./stage.js";
+import { onBudget } from "./budget.js";
 
 // A person facing you (MediaPipe's body points 11 to 32), in a 240 × 340 box.
 const BODY = [[158, 82], [82, 82], [176, 132], [64, 132], [186, 180], [54, 180], [190, 194], [50, 194], [186, 197], [54, 197], [181, 191], [59, 191],
@@ -28,6 +29,10 @@ export function mountDepthField() {
   if (!matchMedia("(min-width: 760px)").matches) return null;
   return useStage((ctx) => {
     const { THREE: T, passes, reduced } = ctx;
+    // The frame budget (budget.js): at level 2 the field fades out and stops drawing.
+    const fadeU = { value: 1 };
+    let fadeWant = 1;
+    onBudget((l) => { fadeWant = l >= 2 ? 0 : 1; ctx.request(); });
     const scene = new T.Scene();
     const cam = new T.PerspectiveCamera(55, 1, 0.1, DEPTH + 20);
     let seed = 7;
@@ -55,15 +60,15 @@ export function mountDepthField() {
     g.setAttribute("tone", new T.Float32BufferAttribute(tone, 1));
     const fade = `float fade(float d) { return smoothstep(${(DEPTH * 0.7).toFixed(1)}, ${(DEPTH * 0.35).toFixed(1)}, d) * smoothstep(5.0, 16.0, d); }`;
     const pm = new T.ShaderMaterial({
-      uniforms: { uScale: { value: 600 }, uTime: { value: 0 } },
-      vertexShader: `attribute float size, tone; uniform float uScale, uTime; varying float vA; varying float vT; ${fade}
+      uniforms: { uScale: { value: 600 }, uTime: { value: 0 }, uFade: fadeU },
+      vertexShader: `attribute float size, tone; uniform float uScale, uTime, uFade; varying float vA; varying float vT; ${fade}
         void main() {
           vec4 mv = modelViewMatrix * vec4(position, 1.0);
           gl_Position = projectionMatrix * mv;
           float d = -mv.z;
           gl_PointSize = size * 0.05 * uScale / d;
           float tw = tone > 1.0 ? 1.0 : 0.6 + 0.4 * sin(uTime * (0.6 + tone) + tone * 40.0);
-          vA = fade(d) * tw * (tone > 1.0 ? 0.5 : 0.32);
+          vA = fade(d) * tw * (tone > 1.0 ? 0.5 : 0.32) * uFade;
           vT = tone;
         }`,
       fragmentShader: `varying float vA; varying float vT;
@@ -80,8 +85,9 @@ export function mountDepthField() {
     const lg = new T.BufferGeometry();
     lg.setAttribute("position", new T.Float32BufferAttribute(lines, 3));
     const lm = new T.ShaderMaterial({
-      vertexShader: `varying float vA; ${fade}
-        void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; vA = fade(-mv.z) * 0.2; }`,
+      uniforms: { uFade: fadeU },
+      vertexShader: `uniform float uFade; varying float vA; ${fade}
+        void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; vA = fade(-mv.z) * 0.2 * uFade; }`,
       fragmentShader: `varying float vA; void main() { gl_FragColor = vec4(0.78, 0.94, 0.31, vA); }`,
       blending: T.AdditiveBlending, transparent: true, depthWrite: false, depthTest: false,
     });
@@ -94,7 +100,7 @@ export function mountDepthField() {
     let ptr = { x: 0, y: 0 };
     if (!reduced) addEventListener("pointermove", (e) => { ptr = { x: e.clientX / innerWidth - 0.5, y: e.clientY / innerHeight - 0.5 }; }, { passive: true });
     let aspect = 0;
-    passes.push((r) => { r.render(scene, cam); });
+    passes.push((r) => { if (fadeU.value > 0) r.render(scene, cam); });
 
     return (s, dt, t) => {
       const w = ctx.width || innerWidth, h = ctx.height || innerHeight;
@@ -107,7 +113,10 @@ export function mountDepthField() {
       for (const key of ["z", "x", "y"]) at[key] += (want[key] - at[key]) * k;
       cam.position.set(at.x, at.y, at.z + 4);
       cam.lookAt(at.x * 0.35, at.y * 0.35, at.z - 20);
-      return !reduced && (Math.abs(want.z - at.z) > 0.01 || Math.abs(want.x - at.x) > 0.001 || Math.abs(want.y - at.y) > 0.001);
+      const f = fadeU.value;
+      fadeU.value = reduced ? fadeWant : f + (fadeWant - f) * Math.min(1, dt * 3);
+      if (Math.abs(fadeU.value - fadeWant) < 0.01) fadeU.value = fadeWant;
+      return !reduced && (fadeU.value !== fadeWant || Math.abs(want.z - at.z) > 0.01 || Math.abs(want.x - at.x) > 0.001 || Math.abs(want.y - at.y) > 0.001);
     };
   });
 }

@@ -123,7 +123,14 @@ function start() {
   // Added once the page has mounted, so it comes after ScrollTrigger's own.
   const l = smooth(), gsap = window.gsap;
   if (l && gsap) setTimeout(() => gsap.ticker.add(() => { if (l.isScrolling === "smooth" || currentY() !== lastY) update(false); }), 0);
-  addEventListener("scroll", () => { eventY = scrollY; if (smooth()?.isScrolling !== "smooth") raf ||= requestAnimationFrame(follow); }, { passive: true });
+  // With Lenis, its own number is the position: reading scrollY in a scroll
+  // event forces a full style and layout pass mid-frame (measured Dec 2026:
+  // the single biggest main-thread cost of a fast scroll on a slow CPU).
+  addEventListener("scroll", () => {
+    const l = smooth();
+    if (!l) eventY = scrollY;
+    if (l?.isScrolling !== "smooth") raf ||= requestAnimationFrame(follow);
+  }, { passive: true });
   addEventListener("resize", refresh);
   addEventListener("load", refresh);
   document.fonts?.ready.then(refresh);

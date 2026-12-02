@@ -34,6 +34,7 @@
 
 import { onScroll, scrollState } from "./scroll-progress.js";
 import { reducedMotion } from "../ui/motion.js";
+import { sample } from "./budget.js";
 
 const layers = [];
 let ctx = null, ready = null, raf = 0, last = 0;
@@ -44,6 +45,7 @@ function request() {
 
 function draw(now) {
   raf = 0;
+  if (last) sample(now - last, now);            // the frame budget (budget.js): only frames drawn one after another
   const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60;
   last = now;
   const s = scrollState();

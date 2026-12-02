@@ -123,7 +123,7 @@ body[data-tone="paper"]::before, body[data-tone="sage"]::before { opacity: 1; }
   background: radial-gradient(circle at 40% 35%, rgba(198,239,78,.22), rgba(46,229,157,.06) 60%, transparent 70%); }
 /* The stage mannequin's angle tag (js/site/stage-body.js): a boxed mono
    reading that rides the measured joint, like the protractor labels. */
-.stage-tag { position: fixed; left: 0; top: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .3s var(--ease);
+.stage-tag { position: fixed; left: 0; top: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .3s var(--ease); will-change: transform, opacity;
   font: 600 11px/1 var(--mono); letter-spacing: .06em; font-variant-numeric: tabular-nums; color: var(--text);
   padding: .35rem .5rem; border-radius: 4px; background: rgba(9,13,28,.82); box-shadow: inset 0 0 0 1px var(--line-2); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .stage-tag { transition: none; } }
@@ -457,7 +457,7 @@ body::after {
      rep" keeps room at its full size. */
   .hero .hero-grid { max-width: 1680px; }
   /* On the homepage the header lines up with the hero's corners, not the column. */
-  body:has(main > .hero) .nav-row { max-width: 1680px; }
+  .home .nav-row { max-width: 1680px; }   /* a class, not body:has(main > .hero): :has re-checked the header on every change inside main, every frame */
   .hero-read { grid-area: 3 / 2; justify-self: end; justify-items: end; align-self: end; position: relative; z-index: 1; }
   .hero-depth { grid-area: 4 / 2; justify-self: end; margin-top: .9rem; position: relative; z-index: 1; }
   .hero-cue {
@@ -1354,16 +1354,17 @@ html.booting .boot::before, html.booting .boot::after, .boot.closing::before, .b
    scenes were scaled down to fit (the Form Lab to 76%, its labels too small to
    read). Their lead sits beside the heading, editorial style, and the Form
    Lab's figure takes the height it has, so each scene fits at (or near) full
-   size. */
+   size. Not the questions: the figure in light stands in the free space
+   beside them (stage-body.js), where the lead would go. */
 @media (max-height: 960px) {
-  .scenes :is(#lab, #progress, #faq) .section-head {
+  .scenes :is(#lab, #progress) .section-head {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 30ch); column-gap: clamp(2rem, 3vw, 3rem); align-items: end;
     margin-bottom: clamp(1.4rem, 3.2vh, 2.2rem);
   }
-  .scenes :is(#lab, #progress, #faq) .section-head > .tag { grid-column: 1 / -1; }
-  .scenes :is(#lab, #progress, #faq) .section-head h2 { margin-bottom: 0; max-width: none; }
+  .scenes :is(#lab, #progress) .section-head > .tag { grid-column: 1 / -1; }
+  .scenes :is(#lab, #progress) .section-head h2 { margin-bottom: 0; max-width: none; }
   .scenes #faq .section-head h2 { font-size: var(--display-l); }   /* beside its figure, like the other side-by-side headings */
-  .scenes :is(#lab, #progress, #faq) .section-head p { margin: 0 0 .35em; font-size: 1rem; }
+  .scenes :is(#lab, #progress) .section-head p { margin: 0 0 .35em; font-size: 1rem; }
   .scenes .lab-svg { height: min(560px, calc(100svh - 330px)); }
   .scenes .lab-panel { gap: .85rem; padding: 1.1rem 1.2rem; }
   .scenes .lab-sliders { gap: .75rem; }
@@ -1480,6 +1481,17 @@ html.booting .boot-word b, .boot.closing .boot-word b { animation: boot-rise .95
 .scenes main > section[data-scene="before"] .lit-ready .lit-w { opacity: .16; transition: opacity .3s var(--ease-out-cubic); }
 .scenes main > section[data-scene="in"] .lit-ready .lit-w { opacity: 1; transition: opacity .5s var(--ease-out-quad) calc(.35s + var(--i, 0) * var(--each, .05s)); }
 .scenes main > section[data-scene="after"] .lit-ready .lit-w { opacity: 0; translate: 0 -8px; transition: opacity .3s var(--ease-in-cubic) calc(var(--i, 0) * 6ms), translate .35s var(--ease-in-cubic) calc(var(--i, 0) * 6ms); }
+
+/* The frame budget's lean mode (site/budget.js, level 1 and up, html.lean):
+   headings and leads come and go as whole blocks, not letter by letter and
+   word by word. Dozens of letter transitions a scene were the biggest cost
+   of a fast scroll on a slow CPU (Dec 2026). */
+html.lean .rise-ready .split-ch, html.lean .lit-ready .lit-w { transform: none !important; opacity: 1 !important; translate: none !important; transition: none !important; }
+html.lean .rise-ready, html.lean .lit-ready { transition: opacity .6s var(--ease-out-cubic), translate .8s var(--ease-out-expo); }
+html.lean:not(.scenes) .rise-ready:not(.risen), html.lean:not(.scenes) .lit-ready:not(.lit) { opacity: 0; translate: 0 18px; }
+html.lean.scenes main > section:not(.hero)[data-scene="before"] :is(.rise-ready, .lit-ready) { opacity: 0; translate: 0 18px; transition-duration: .3s; }
+html.lean.scenes main > section:not(.hero)[data-scene="in"] :is(.rise-ready, .lit-ready) { opacity: 1; translate: none; }
+html.lean.scenes main > section[data-scene="after"] :is(.rise-ready, .lit-ready) { opacity: 0; translate: 0 -18px; transition: opacity .3s var(--ease-in-cubic), translate .35s var(--ease-in-cubic); }
 
 .scenes main > section[data-scene] :is(.sec-rule-n, .sec-rule-read) { transition: opacity .8s var(--ease-out-expo), translate .8s var(--ease-out-expo); }
 .scenes main > section[data-scene="before"] :is(.sec-rule-n, .sec-rule-read) { opacity: 0; translate: 0 100%; }

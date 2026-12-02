@@ -177,13 +177,16 @@ export function mountMotionNav() {
   };
 
   addEventListener("scroll", () => {
+    // Smooth scrolling (Lenis) already makes fast scrolls glide, and blurring
+    // whole sections every frame on top of it made scrolling stutter. Return
+    // before reading scrollY: in a scroll event that read forces a full style
+    // and layout pass (scroll-progress.js has the measurement).
+    if (smooth()) return;
     const now = performance.now();
     const dt = Math.max(1, now - lastT);
     const speed = Math.abs(scrollY - lastY) / dt;     // px/ms
     lastY = scrollY; lastT = now;
-    // Smooth scrolling (Lenis) already makes fast scrolls glide, and blurring
-    // whole sections every frame on top of it made scrolling stutter.
-    if (frame || reduce.matches || smooth()) return;
+    if (frame || reduce.matches) return;
     target = Math.min(SCROLL_MAX, Math.max(0, speed - SCROLL_FLOOR) * SCROLL_GAIN);
     if (!loop && (target > 0 || shown > 0)) loop = requestAnimationFrame(settle);
   }, { passive: true });

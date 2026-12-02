@@ -97,7 +97,7 @@ export async function mountStageBody() {
       }));
     };
     const v3 = new THREE.Vector3();
-    let tagW = 0, lastClip = null;
+    let tagW = 0, lastClip = null, tagText = "", tagAt = "";
 
     return (s) => {
       if (s.version !== version) { version = s.version; measureRoom(); }
@@ -143,11 +143,15 @@ export async function mountStageBody() {
       // The angle tag rides the measured joint once the figure is whole.
       if (grow >= 1 && fade >= 1) {
         v3.set(...P[joints[1]]).project(camera);
-        tag.textContent = `${clip.measure.label.toUpperCase()} ${Math.round(angle)}°`;
+        // Written only when they change: the stage draws every frame, and a
+        // new text node each frame cost a style, layout and paint at rest.
+        const text = `${clip.measure.label.toUpperCase()} ${Math.round(angle)}°`;
+        if (text !== tagText) { tagText = text; tag.textContent = text; }
         tagW ||= tag.offsetWidth;                           // tabular digits: the width barely changes
         const jx = c.left + ((v3.x + 1) / 2) * c.width;
         const x = jx + 18 + tagW > c.right - 8 ? jx - 18 - tagW : jx + 18;   // flip to the left near the edge
-        tag.style.transform = `translate(${x.toFixed(1)}px, ${((1 - v3.y) / 2 * c.height - 12).toFixed(1)}px)`;
+        const at = `translate(${x.toFixed(1)}px, ${((1 - v3.y) / 2 * c.height - 12).toFixed(1)}px)`;
+        if (at !== tagAt) { tagAt = at; tag.style.transform = at; }
         showTag = true;
       }
       return done();
