@@ -13,14 +13,13 @@ import { CURVE } from "../ui/ease.js";
 import { scenesOn } from "./scenes.js";
 import { seen } from "./seen.js";
 
-const LABEL = { exercises: "Exercises", how: "How it works", lab: "Form Lab", coach: "Coaching", progress: "Training", paths: "Skill paths", setup: "Setup", faq: "Questions" };
+const LABEL = { exercises: "Exercises", how: "How it works", lab: "Form Lab", coach: "Coaching", paths: "Skill paths", setup: "Setup", faq: "Questions" };
 // What each rule reads on its right: counted from the page, [selector, one, many].
 const READ = {
   exercises: [".ex-grid > .ex-card, .mini-plates > li", "exercise", "exercises"],
   how: ["[data-step]", "step", "steps"],
   lab: [".lab [role=tab]", "exercise to try", "exercises to try"],
   coach: ["[data-voice]", "voice", "voices"],
-  progress: [".modes > .mode", "mode", "modes"],
   paths: [".paths-rail li, .paths-list > li", "path", "paths"],
   setup: [".setup > li", "step", "steps"],
   faq: [".faq details", "question", "questions"],

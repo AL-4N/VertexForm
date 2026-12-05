@@ -89,7 +89,7 @@ export function mountScrollFx() {
   }
 
   /* ── Cards rise in, group by group ──────────────────── */
-  const groups = [".ex-grid > .ex-card", ".steps > li", ".modes > .mode", ".cues > .cue", ".principles > li", ".cal-rows > li", ".two-col > .panel", ".also > div", ".lab", ".setup > li", ".faq > details"];
+  const groups = [".ex-grid > .ex-card", ".steps > li", ".modes > .mode", ".cues > .cue", ".principles > li", ".cal-rows > li", ".two-col > .panel", ".lab", ".setup > li", ".faq > details"];
   groups.forEach((sel) => {
     const items = gsap.utils.toArray(sel);
     if (!items.length) return;

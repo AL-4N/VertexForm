@@ -118,9 +118,8 @@ try{if(!location.hash&&!sessionStorage.getItem("vf-boot")){d.classList.add("boot
       <li><a href="#how"><span class="rail-n">02</span><span class="rail-label">How it works</span></a></li>
       <li><a href="#lab"><span class="rail-n">03</span><span class="rail-label">Form Lab</span></a></li>
       <li><a href="#coach"><span class="rail-n">04</span><span class="rail-label">Coaching</span></a></li>
-      <li><a href="#progress"><span class="rail-n">05</span><span class="rail-label">Training</span></a></li>
-      <li><a href="#paths"><span class="rail-n">06</span><span class="rail-label">Skill paths</span></a></li>
-      <li><a href="#faq"><span class="rail-n">07</span><span class="rail-label">Questions</span></a></li>
+      <li><a href="#paths"><span class="rail-n">05</span><span class="rail-label">Skill paths</span></a></li>
+      <li><a href="#faq"><span class="rail-n">06</span><span class="rail-label">Questions</span></a></li>
     </ol>
   </div>
 </nav>
@@ -395,82 +394,58 @@ try{if(!location.hash&&!sessionStorage.getItem("vf-boot")){d.classList.add("boot
   </section>
 
 
-  <!-- ═════════════ VOICE COACH ═════════════ -->
+  <!-- ═════════════ COACHING + WAYS TO TRAIN: one scene (Dec 2026). The
+       training section that followed it is its right column, which keeps the
+       #progress anchor for old links. ═════════════ -->
   <section id="coach" class="section" data-tone="paper">
-    <div class="wrap coach-grid" data-coach>
+    <div class="wrap" data-coach>
       <div class="section-head">
-        <h2>It talks, <span class="dim">so you don't have to read mid&#8209;rep.</span></h2>
-        <p>After every rep you hear your score and the one fix that matters most. The
-           wording changes from rep to rep so you don't hear the same line every time, and you choose the
-           voice it coaches in.</p>
-        <div class="voices" role="group" aria-label="Coach personality">
-          <button data-voice="Chill" aria-pressed="true">Chill</button>
-          <button data-voice="Hype" aria-pressed="false">Hype</button>
-          <button data-voice="Coach" aria-pressed="false">Coach</button>
+        <h2>It talks after every rep, <span class="dim">however you train.</span></h2>
+        <p>You hear your score and the one fix that matters most, worded differently
+           from rep to rep, in the voice you choose. The scores here are examples.</p>
+      </div>
+
+      <div class="coach-grid">
+        <div class="coach-voice">
+          <div class="voices" role="group" aria-label="Coach personality">
+            <button data-voice="Chill" aria-pressed="true">Chill</button>
+            <button data-voice="Hype" aria-pressed="false">Hype</button>
+            <button data-voice="Coach" aria-pressed="false">Coach</button>
+          </div>
+          <ul class="cues" aria-live="polite">
+            <li class="cue" data-cue><span class="cue-score"></span><span class="cue-text"></span>
+              <button class="cue-play" aria-label="Play this cue"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg></button></li>
+            <li class="cue" data-cue><span class="cue-score"></span><span class="cue-text"></span>
+              <button class="cue-play" aria-label="Play this cue"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg></button></li>
+            <li class="cue" data-cue><span class="cue-score"></span><span class="cue-text"></span>
+              <button class="cue-play" aria-label="Play this cue"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg></button></li>
+          </ul>
+        </div>
+
+        <div class="train" id="progress">
+          <h3 class="col-label">Ways to train</h3>
+          <ol class="modes">
+            <li class="mode"><span class="mode-n">01</span>
+              <div class="mode-txt"><h4>Practice</h4><p>Keep going until you hit your target grade.</p></div>
+              <span class="mode-read mode-chips"><span data-score="72">72</span><span data-score="81">81</span><span data-score="86">86</span><span data-score="93">93</span></span></li>
+            <li class="mode"><span class="mode-n">02</span>
+              <div class="mode-txt"><h4>Analyze a set</h4><p>Every rep's score and the fault seen most.</p></div>
+              <span class="mode-read mock-chart" aria-hidden="true"><span data-score="78" style="--h:45%"><i>78</i></span><span data-score="84" style="--h:60%"><i>84</i></span><span data-score="91" style="--h:78%"><i>91</i></span><span data-score="88" style="--h:70%"><i>88</i></span><span data-score="95" style="--h:88%"><i>95</i></span></span></li>
+            <li class="mode"><span class="mode-n">03</span>
+              <div class="mode-txt"><h4>Workouts</h4><p>Circuits of exercises with rest between.</p></div>
+              <span class="mode-read">Up to 10 steps<br>3 routines</span></li>
+            <li class="mode"><span class="mode-n">04</span>
+              <div class="mode-txt"><h4>Progress</h4><p>Bests, average, score history and achievements.</p></div>
+              <span class="mode-read">Best <b data-score="97">97</b><br>Average <b data-score="84">84</b></span></li>
+            <li class="mode"><span class="mode-n">05</span>
+              <div class="mode-txt"><h4>Rep replay</h4><p>Your skeleton replayed beside the ideal form.</p></div>
+              <span class="mode-read">Kept 7 days<br>unless saved</span></li>
+            <li class="mode"><span class="mode-n">06</span>
+              <div class="mode-txt"><h4>Challenges</h4><p>One goal a day. Miss one and the run restarts.</p></div>
+              <span class="mode-read">7, 14 or 30 days</span></li>
+          </ol>
         </div>
       </div>
-
-      <ul class="cues" aria-live="polite">
-        <li class="cue" data-cue><span class="cue-score"></span><span class="cue-text"></span>
-          <button class="cue-play" aria-label="Play this cue"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg></button></li>
-        <li class="cue" data-cue><span class="cue-score"></span><span class="cue-text"></span>
-          <button class="cue-play" aria-label="Play this cue"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg></button></li>
-        <li class="cue" data-cue><span class="cue-score"></span><span class="cue-text"></span>
-          <button class="cue-play" aria-label="Play this cue"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg></button></li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- ═════════════ MODES + PROGRESS ═════════════ -->
-  <section id="progress" class="section" data-tone="dark">
-    <div class="wrap">
-      <div class="section-head">
-        <h2>Train rep by rep, <span class="dim">or in sets.</span></h2>
-        <p>The scores in these cards are examples.</p>
-      </div>
-
-      <div class="modes">
-        <article class="mode">
-          <h3>Practice</h3>
-          <p>Pick a target grade and keep going until you hit it: one clean rep, three,
-             or as many as you like.</p>
-          <div class="mock">
-            <div class="mock-pills"><span>C 70</span><span>B 80</span><span class="on">A 90</span><span>A+ 95</span></div>
-            <div class="mock-chips">
-              <span data-score="72">72</span><span data-score="81">81</span>
-              <span data-score="86">86</span><span data-score="93">93</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="mode">
-          <h3>Analyze a set</h3>
-          <p>Do a fixed number of reps, then get a breakdown: every rep's score and the
-             fault that showed up most.</p>
-          <div class="mock mock-chart" aria-hidden="true">
-            <span data-score="78" style="--h:45%"><i>78</i></span><span data-score="84" style="--h:60%"><i>84</i></span>
-            <span data-score="91" style="--h:78%"><i>91</i></span><span data-score="88" style="--h:70%"><i>88</i></span>
-            <span data-score="95" style="--h:88%"><i>95</i></span>
-          </div>
-        </article>
-
-        <article class="mode">
-          <h3>Progress</h3>
-          <p>Personal bests per exercise, a running average, score history, and
-             achievements to unlock along the way.</p>
-          <div class="mock mock-progress">
-            <div class="pb"><span>Best squat</span><b data-score="97">97</b></div>
-            <div class="pb"><span>Average</span><b data-score="84">84</b></div>
-            <div class="badges"><span>Hot Streak</span><span>A-Player</span><span class="locked">Perfection</span></div>
-          </div>
-        </article>
-      </div>
-
-      <dl class="also">
-        <div><dt>Workouts</dt><dd>Circuits of up to 10 exercises with rest in between. Save up to 3 routines.</dd></div>
-        <div><dt>Rep replay</dt><dd>Watch your skeleton replay each rep beside the ideal form. Save the reps you want; unsaved ones are deleted after 7 days.</dd></div>
-        <div><dt>Challenges</dt><dd>One goal a day for 7, 14 or 30 days. Miss a day and the run starts over.</dd></div>
-      </dl>
     </div>
   </section>
 

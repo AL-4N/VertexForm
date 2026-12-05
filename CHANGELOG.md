@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.32.0 — 2026-12-05
+
+### Coaching and training on one screen
+- The homepage's coaching and training sections are now one: the coach's
+  three voices and sample cues sit beside the six ways to train, each with
+  what it does in a line. The homepage is a whole section shorter, and the
+  section fits a laptop screen at full size.
+
 ## 2.31.0 — 2026-12-01
 
 ### Smoother on slower computers

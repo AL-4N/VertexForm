@@ -38,8 +38,10 @@ const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
  */
 export function landOnHash() {
   const id = decodeURIComponent(location.hash.slice(1));
-  const target = id && document.getElementById(id);
-  if (!target || !target.matches("main section")) return;
+  // An anchor inside a section (#progress, the old training section, is now
+  // a column of the coaching scene) lands on its section, like the section's own.
+  const target = id && document.getElementById(id)?.closest("main section");
+  if (!target) return;
   const nav = performance.getEntriesByType?.("navigation")[0];
   if (nav && nav.type !== "navigate") return;
   let moved = false;
@@ -150,8 +152,8 @@ export function mountMotionNav() {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const link = e.target.closest('a[href^="#"]');
     if (!link || reduce.matches) return;
-    const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
-    if (!target || !target.matches("main section")) return; // e.g. the skip link stays native
+    const target = document.getElementById(decodeURIComponent(link.hash.slice(1)))?.closest("main section");
+    if (!target) return; // e.g. the skip link stays native
     e.preventDefault();
     history.pushState(null, "", link.hash);
     glide(target);

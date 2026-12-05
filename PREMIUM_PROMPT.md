@@ -198,8 +198,8 @@ tools above before fixing.
   timings, the trainer with WAAPI (`motion.js`, `flair.js`). Curves are
   shared (`ease.js`); durations are not. Duration tokens would make the
   two feel like one product.
-- **Fewer scenes.** Seven full-screen scenes plus the hero and the close
-  is a long scroll. The coaching and training scenes could share one.
+- **Fewer scenes.** Done (2.32.0): coaching and training share one
+  scene, so six scenes plus the hero and the close.
 - **Browsers and assistive tech.** Firefox unchecked, no manual VoiceOver
   pass yet.
 

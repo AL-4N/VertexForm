@@ -574,7 +574,7 @@ body::after {
 .section-head { max-width: none; margin-bottom: clamp(2rem, 4vw, 3rem); }
 .section-head h2 { font-size: var(--display-xl); line-height: .92; margin-bottom: 1.4rem; max-width: 13ch; text-wrap: balance; }
 .section-head p { max-width: 58ch; font-size: clamp(1.02rem, 1.15vw, 1.14rem); line-height: 1.6; }
-.coach-grid .section-head h2, #lab .section-head h2, .ring-on .ex-ring-centre .section-head h2 { font-size: var(--display-l); max-width: 14ch; }
+#lab .section-head h2, .ring-on .ex-ring-centre .section-head h2 { font-size: var(--display-l); max-width: 14ch; }
 .section-head p { color: var(--text-dim); font-size: 1.06rem; }
 
 .tag { display: inline-block; font-size: .76rem; font-weight: 700; padding: .28rem .65rem; border-radius: 999px; background: var(--surface-2); color: var(--text-dim); box-shadow: inset 0 0 0 1px var(--line-2); }
@@ -661,11 +661,31 @@ body::after {
   background: var(--c); border-radius: 10px; padding: .3rem .55rem; min-width: 3.1rem; text-align: center;
 }
 
-/* Coach */
-.coach-grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+/* Coaching + ways to train: one scene (Dec 2026, it was two). The heading
+   with its lead beside it, then the coach's voice (the personality switch and
+   three cues) beside the ways to train as a ruled sheet: a number, the name
+   and what it does, and a reading on the right (example scores, or the real
+   limits in mono), the way the trainer's setup cards read out what they'll do. */
+#coach .section-head h2 { font-size: var(--display-l); max-width: 14ch; }
+.coach-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(2rem, 4.5vw, 4rem); align-items: start; }
 @media (max-width: 900px) { .coach-grid { grid-template-columns: 1fr; } }
-.coach-grid .section-head { margin-bottom: 0; }
-.voices { display: inline-flex; gap: .3rem; margin-top: 1.6rem; padding: .3rem; border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+/* Wide: the heading runs across the top in two lines, the lead heads the
+   voice column and the ways to train stand beside both (one grid; the head
+   and the columns' boxes give way to it), so the scene fits a 1280 by 800
+   laptop at full size. */
+@media (min-width: 1000px) {
+  #coach [data-coach] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: clamp(2rem, 4.5vw, 4rem);
+    grid-template-areas: "head head" "lead train" "voice train"; grid-template-rows: auto auto 1fr; align-items: start; }
+  #coach .section-head, #coach .coach-grid { display: contents; }
+  #coach .section-head h2 { grid-area: head; max-width: none; margin-bottom: clamp(1.6rem, 3.6vh, 2.6rem); }
+  #coach .section-head p { grid-area: lead; margin: 0 0 1.2rem; font-size: 1rem; max-width: 52ch; }
+  #coach .coach-voice { grid-area: voice; }
+  #coach .train { grid-area: train; }
+}
+/* The ways to train open on a mono label with a hairline to the edge, like the trainer's panels. */
+.col-label { display: flex; align-items: center; gap: .8rem; margin: 0 0 1rem; font: 500 .72rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--text-dim); }
+.col-label::after { content: ""; flex: 1; height: 1px; background: var(--line-2); }
+.voices { display: inline-flex; gap: .3rem; margin: 0 0 1rem; padding: .3rem; border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
 .voices button { border: 0; cursor: pointer; padding: .55rem 1.1rem; border-radius: 9px; background: transparent; color: var(--text-dim); font-weight: 600; }
 .voices button[aria-pressed="true"] { background: var(--paper); color: #090d1c; }
 .voices.has-ind button[aria-pressed="true"] { background: transparent; }
@@ -678,34 +698,22 @@ body::after {
 .cue-play:hover { background: var(--line-2); }
 .cue-play svg { width: 14px; height: 14px; fill: var(--text); margin-left: 2px; }
 
-/* Modes */
-.modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
-@media (max-width: 900px) { .modes { grid-template-columns: 1fr; } }
-.mode { display: flex; flex-direction: column; background: var(--surface); border-radius: var(--r-lg); padding: 1.5rem; box-shadow: inset 0 0 0 1px var(--line); }
-.mode h3 { font-size: 1.2rem; margin-bottom: .55rem; }
-.mode > p { color: var(--text-dim); font-size: .95rem; margin-bottom: 1.4rem; }
-.mock { margin-top: auto; background: var(--ink-2); border-radius: 14px; padding: 1rem; box-shadow: inset 0 0 0 1px var(--line); min-height: 118px; }
-.mock-pills { display: flex; gap: .35rem; margin-bottom: .9rem; flex-wrap: wrap; }
-.mock-pills span { font-size: .78rem; font-weight: 700; padding: .3rem .6rem; border-radius: 7px; background: var(--surface-2); color: var(--text-faint); }
-.mock-pills span.on { background: var(--paper); color: #090d1c; }
-.mock-chips { display: flex; gap: .4rem; }
-.mock-chips span { font-family: var(--display); font-weight: 700; font-size: .9rem; color: #090d1c; background: var(--c); border-radius: 9px; padding: .35rem .55rem; }
-.mock-chart { display: flex; align-items: flex-end; gap: .5rem; height: 118px; }
-.mock-chart span { position: relative; flex: 1; height: var(--h); border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, var(--c), color-mix(in srgb, var(--c) 40%, transparent)); }
-.mock-chart i { position: absolute; top: -1.25rem; left: 50%; transform: translateX(-50%); font-style: normal; font-family: var(--display); font-weight: 700; font-size: .72rem; color: var(--c); }
-.mock-progress { display: grid; gap: .55rem; }
-.pb { display: flex; justify-content: space-between; align-items: center; font-size: .9rem; color: var(--text-dim); }
-.pb b { font-family: var(--display); color: var(--c); font-size: 1.1rem; }
-.badges { display: flex; gap: .35rem; flex-wrap: wrap; margin-top: .2rem; }
-.badges span { font-size: .74rem; font-weight: 700; padding: .25rem .55rem; border-radius: 99px; background: rgba(198,239,78,.14); color: var(--g85); }
-.badges span.locked { background: var(--surface-2); color: var(--text-faint); }
-
-/* The rest of the trainer, under the mode cards: name on the left, what it does on the right. */
-.also { margin: 2rem 0 0; display: grid; border-top: 1px solid var(--line); }
-.also > div { display: grid; grid-template-columns: 9rem 1fr; gap: 1.5rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
-.also dt { font-weight: 600; font-size: 1.02rem; color: var(--text); }
-.also dd { margin: 0; color: var(--text-dim); max-width: 62ch; }
-@media (max-width: 620px) { .also > div { grid-template-columns: 1fr; gap: .3rem; } }
+.modes { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.mode { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr) 10rem; column-gap: 1rem; align-items: center; padding: .78rem 0; border-bottom: 1px solid var(--line); }
+.mode-n { align-self: start; padding-top: .22rem; font: 500 .72rem/1 var(--mono); letter-spacing: .08em; color: var(--g85); font-variant-numeric: tabular-nums; }
+.mode h4 { margin: 0 0 .15rem; font-size: 1rem; font-weight: 600; color: var(--text); }
+.mode p { margin: 0; font-size: .9rem; line-height: 1.45; color: var(--text-dim); }
+.mode-read { justify-self: end; text-align: right; font: 500 .7rem/1.6 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.mode-read b { display: inline-block; min-width: 2ch; margin-left: .35rem; font: 700 .95rem/1.2 var(--display); letter-spacing: 0; color: var(--c); }
+.mode-chips { display: flex; gap: .3rem; }
+.mode-chips span { font: 700 .76rem/1 var(--display); letter-spacing: 0; color: #090d1c; background: var(--c); border-radius: 6px; padding: .32rem .4rem; }
+.mock-chart { display: flex; align-items: flex-end; gap: .3rem; width: 10rem; height: 40px; margin-top: .9rem; }
+.mock-chart span { position: relative; flex: 1; height: var(--h); border-radius: 4px 4px 2px 2px; background: linear-gradient(180deg, var(--c), color-mix(in srgb, var(--c) 40%, transparent)); }
+.mock-chart i { position: absolute; top: -1rem; left: 50%; transform: translateX(-50%); font: 700 .6rem/1 var(--display); font-style: normal; letter-spacing: 0; color: var(--c); }
+@media (max-width: 620px) {
+  .mode { grid-template-columns: 1.9rem minmax(0, 1fr); row-gap: .6rem; }
+  .mode-read { grid-column: 2; justify-self: start; text-align: left; }
+}
 
 /* Privacy + limits */
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
@@ -1142,9 +1150,6 @@ a.ex-open { text-decoration: none; }
 .mini-plates a:hover .picto { color: var(--g100); }
 .also-ex { margin-top: clamp(2.5rem, 5vw, 3.5rem); }
 .also-ex h3 { font-size: 1.05rem; letter-spacing: -.01em; }
-.also-ex .also { margin-top: 1rem; }
-.also-ex .also > div { grid-template-columns: 13rem 1fr; }
-@media (max-width: 560px) { .also > div, .also-ex .also > div { grid-template-columns: 1fr; gap: .3rem; } }
 
 /* "What it can't do": one honest panel, full width, its list in two columns on wide screens. */
 .limits h2 { margin-bottom: 1rem; }
@@ -1357,23 +1362,18 @@ html.booting .boot::before, html.booting .boot::after, .boot.closing::before, .b
    size. Not the questions: the figure in light stands in the free space
    beside them (stage-body.js), where the lead would go. */
 @media (max-height: 960px) {
-  .scenes :is(#lab, #progress) .section-head {
+  .scenes #lab .section-head {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 30ch); column-gap: clamp(2rem, 3vw, 3rem); align-items: end;
     margin-bottom: clamp(1.4rem, 3.2vh, 2.2rem);
   }
-  .scenes :is(#lab, #progress) .section-head > .tag { grid-column: 1 / -1; }
-  .scenes :is(#lab, #progress) .section-head h2 { margin-bottom: 0; max-width: none; }
+  .scenes #lab .section-head > .tag { grid-column: 1 / -1; }
+  .scenes #lab .section-head h2 { margin-bottom: 0; max-width: none; }
   .scenes #faq .section-head h2 { font-size: var(--display-l); }   /* beside its figure, like the other side-by-side headings */
-  .scenes :is(#lab, #progress) .section-head p { margin: 0 0 .35em; font-size: 1rem; }
+  .scenes #lab .section-head p { margin: 0 0 .35em; font-size: 1rem; }
   .scenes .lab-svg { height: min(560px, calc(100svh - 330px)); }
   .scenes .lab-panel { gap: .85rem; padding: 1.1rem 1.2rem; }
   .scenes .lab-sliders { gap: .75rem; }
   .scenes #faq .faq { margin-top: 0; }
-  /* The ruled list under the modes reads across, a column each, like the
-     modes above it: one row high instead of three. */
-  .scenes #progress .also { margin-top: 1.4rem; grid-template-columns: repeat(3, 1fr); column-gap: 1rem; border-bottom: 1px solid var(--line); }
-  .scenes #progress .also > div { grid-template-columns: 1fr; gap: .3rem; padding: .9rem 0; border-bottom: 0; }
-  .scenes #progress .also dd { font-size: .92rem; }
 }
 .scenes main > section.scene-plain { height: 150svh; padding: 0; }
 .scenes main > section.scene-pinned { padding: 0; }
@@ -1540,13 +1540,12 @@ html.lean.scenes main > section[data-scene="after"] :is(.rise-ready, .lit-ready)
   .hero-side { order: 4; }
 }
 @media (max-width: 620px) {
-  .ex-grid, .mini-plates, .modes {
+  .ex-grid, .mini-plates {
     display: flex; gap: .75rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
     margin-inline: calc(-1 * var(--gutter)); padding: 0 var(--gutter) .6rem; scroll-padding-inline: var(--gutter);
     border: 0; scrollbar-width: none;
   }
-  .ex-grid::-webkit-scrollbar, .mini-plates::-webkit-scrollbar, .modes::-webkit-scrollbar { display: none; }
+  .ex-grid::-webkit-scrollbar, .mini-plates::-webkit-scrollbar { display: none; }
   .ex-grid > .ex-card, .ex-grid > .ex-card.ex-wide { flex: 0 0 80vw; scroll-snap-align: start; border: 1px solid var(--line); }
   .mini-plates > li { flex: 0 0 42vw; scroll-snap-align: start; }
-  .modes > .mode { flex: 0 0 84vw; scroll-snap-align: start; }
 }

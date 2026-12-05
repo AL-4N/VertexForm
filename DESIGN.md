@@ -600,7 +600,7 @@ The stick figures (`js/figures/`) are the main visual. Keep them consistent:
   from amber to green, a wet highlight), its tip a drop that stretches
   while it runs, splatter landing (back-out) as it passes, over a dotted
   guide showing how far is left. In a homepage text scene (scoring,
-  coaching, training, setup, limits, the closing band; not the Form Lab
+  coaching, setup, limits, the closing band; not the Form Lab
   or the questions, which have a figure) it measures the scene's hold,
   "Scroll" at its head and "Next" plus the next scene's name at its foot,
   reading up the margin beside the line (written across, it ran into the
@@ -694,9 +694,16 @@ The stick figures (`js/figures/`) are the main visual. Keep them consistent:
 - Short screens are designed too (Dec 2026): on a 1280 by 800 laptop the
   scenes that were scaled down to fit (the Form Lab to 76%, too small to
   read) put their lead beside the heading, editorial style, the Form
-  Lab's figure takes the height it has, and the list under the training
-  modes reads across: each scene is now at 92 to 100% of its size, and
-  full size from 1440 by 900.
+  Lab's figure takes the height it has: each scene is now at 92 to 100%
+  of its size, and full size from 1440 by 900.
+- Coaching and training are one scene (Dec 2026: seven scenes were a long
+  scroll). The heading runs across the top, the lead heads the voice
+  switch and its three cues, and beside them the ways to train are a
+  ruled sheet: a lime number, the name, one line on what it does and a
+  reading on the right in mono (example scores, or the real limits: "UP
+  TO 10 STEPS"), like the trainer's setup cards. Full size on a 1280 by
+  800 laptop. The old training section's `#progress` is the right
+  column, and links to it land on the scene (`motion-nav.js`).
 - Safari is checked (Nov 2026, Playwright's WebKit 26.6): every page at
   390 and 1440 px loads with no errors or overflow, the scenes, WebGL
   (half-float ink, bloom), clip-path reveals and the trainer's 3D tree
@@ -708,8 +715,8 @@ The stick figures (`js/figures/`) are the main visual. Keep them consistent:
 - Phones are designed, not a fallback (Nov 2026): under 1000 px the hero's
   figure fills the first screen (about two thirds of it, in its cone of
   light) and the headline sits over the foot of its stage on a fade; at
-  620 px and below the exercise cards, the smaller exercise figures and the
-  training modes are rows you swipe, snapping card by card, edge to edge,
+  620 px and below the exercise cards and the smaller exercise figures
+  are rows you swipe, snapping card by card, edge to edge,
   the next card peeking in. The homepage is about 3,000 px shorter on a
   phone.
 - Phones (480px and down) in the trainer: header buttons never wrap (the
