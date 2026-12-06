@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.35.0 — 2026-12-06
+
+### The trainer shows what it's doing
+- "Plan my next unlocks" now writes the workout in front of you, one step at
+  a time, saying which skill each step is for. Click anywhere to skip to
+  the end.
+- Deleting a replay breaks the skeleton into its tracking points, which
+  drift away; deleting a routine turns it to dust. Only things you can't get
+  back do this.
+- Saving a rep pours it into its thumbnail in your saved reps.
+
 ## 2.34.0 — 2026-12-06
 
 ### Moving between pages

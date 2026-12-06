@@ -10,8 +10,10 @@ import {
   MAX_ROUTINES, MAX_STEPS, unitFor, normalizeStep, saveRoutine, deleteRoutine, validateRoutine, describeStep,
 } from "../circuit.js";
 import { $, $$, toast, confirmAction } from "./components.js";
-import { slide, EASE } from "./motion.js";
+import { slide, EASE, reducedMotion } from "./motion.js";
 import { renderPictos } from "../figures/pictos.js";
+import { disintegrate } from "./vanish.js";
+import { CURVE } from "./ease.js";
 
 const DEFAULT_STEPS = [
   { exercise: "Squat", amount: 10 },
@@ -41,7 +43,7 @@ export function wireWorkouts(start) {
     if (!plan.length) { toast("Every tracked skill is unlocked."); return; }
     draft = { name: "Next unlocks", rest: draft.rest, steps: plan.map(({ exercise, amount }) => normalizeStep({ exercise, amount })) };
     renderBuilder();
-    toast(`Planned for ${plan.map((p) => p.skill).join(", ")}.`);
+    buildIn(plan).then(() => toast(`Planned for ${plan.map((p) => p.skill).join(", ")}.`));
   });
   $("#routine-rest").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-val]");
@@ -88,6 +90,7 @@ export function wireWorkouts(start) {
     if (b.dataset.act === "start") onStart(r);
     else if (b.dataset.act === "edit") { draft = structuredClone(r); renderBuilder(); $("#routine-name").focus(); }
     else if (b.dataset.act === "delete" && (await confirmAction(`Delete the routine "${r.name}"?`, { yes: "Delete routine", danger: true }))) {
+      await disintegrate(b.closest(".routine"));      // gone for good: it comes apart into dust (vanish.js)
       store.routines = deleteRoutine(store.routines, r.name);
       save();
       renderRoutines();
@@ -143,10 +146,11 @@ function renderSteps() {
 }
 
 /** The routine in totals, from the builder as it stands: "3 exercises · 18 reps · 30 s held · 2 rests of 60 s". */
-function renderTotal() {
-  const n = draft.steps.length;
-  const sum = (unit) => draft.steps.filter((s) => unitFor(s.exercise) === unit).reduce((a, s) => a + (Number(s.amount) || 0), 0);
-  const reps = sum("reps"), secs = sum("seconds"), rests = draft.rest ? n - 1 : 0;
+function renderTotal(steps = draft.steps) {
+  const n = steps.length;
+  const sum = (unit) => steps.filter((s) => unitFor(s.exercise) === unit).reduce((a, s) => a + (Number(s.amount) || 0), 0);
+  const reps = sum("reps"), secs = sum("seconds"), rests = draft.rest && n > 1 ? n - 1 : 0;
+  if (!n) { $("#step-total").textContent = ""; return; }
   const rest = draft.rest >= 120 ? `${draft.rest / 60}\u00a0min` : `${draft.rest}\u00a0s`;
   $("#step-total").textContent = [
     `${n} exercise${n === 1 ? "" : "s"}`,
@@ -176,6 +180,81 @@ function readForm() {
     if (was && unitFor(was.exercise) !== unitFor(exercise)) amount = unitFor(exercise) === "seconds" ? 30 : 10;
     return normalizeStep({ exercise, amount });
   });
+}
+
+/**
+ * "Plan my next unlocks" writes the routine in front of you, the way you'd
+ * fill it in by hand: the name types itself, then each step is written in
+ * turn (its row opens from the left, its figure draws, its amount counts
+ * up, the totals grow as it lands) under a mono line saying which skill
+ * that step is for. All of it is the real plan (skills.js unlockRoutine).
+ * Any click or key finishes it at once. Reduced motion: it's just there.
+ */
+let building = null;
+function buildIn(plan) {
+  building?.finish();
+  if (reducedMotion()) return Promise.resolve();
+  const rows = $$("#step-list .step"), name = $("#routine-name"), full = draft.name;
+  const status = document.createElement("p");
+  status.className = "plan-status";
+  status.setAttribute("aria-hidden", "true");     // the toast at the end says it for screen readers
+  $("#step-list").before(status);
+  const timers = [], anims = [];
+  const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+  let finished = false, resolve;
+  const done = new Promise((r) => { resolve = r; });
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    timers.forEach(clearTimeout);
+    anims.forEach((a) => a.cancel());
+    name.value = full;
+    rows.forEach((row, k) => { parts(row).forEach((c) => { c.style.opacity = ""; }); row.querySelector("input").value = draft.steps[k].amount; });
+    renderTotal();
+    status.remove();
+    removeEventListener("pointerdown", finish, true); removeEventListener("keydown", finish, true);
+    building = null;
+    resolve();
+  };
+  building = { finish };
+  setTimeout(() => { addEventListener("pointerdown", finish, true); addEventListener("keydown", finish, true); }, 0);
+
+  const parts = (row) => [...row.children].filter((c) => !c.classList.contains("sr-only"));
+  rows.forEach((row) => parts(row).forEach((c) => { c.style.opacity = "0"; }));
+  name.value = "";
+  renderTotal([]);
+  [...full].forEach((_, i) => at(i * 40, () => { name.value = full.slice(0, i + 1); }));
+  let t = full.length * 40 + 200;
+  rows.forEach((row, k) => {
+    const { exercise, skill } = plan[k], amount = draft.steps[k].amount, input = row.querySelector("input");
+    at(t, () => {
+      status.textContent = `Step ${k + 1} of ${rows.length} · ${exercise} × ${amount} ${unitFor(exercise)} · for ${skill}`;
+      input.value = 0;
+      // Written across the row: each piece wipes in from the left, a beat after the one before.
+      parts(row).forEach((c, j) => {
+        c.style.opacity = "";
+        anims.push(c.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], { duration: 300, delay: j * 70, easing: CURVE.outCubic, fill: "backwards" }));
+      });
+      row.querySelectorAll(".step-pic polyline").forEach((l, j) => {
+        const len = l.getTotalLength?.() ?? 120;
+        anims.push(l.animate([{ strokeDasharray: `${len}`, strokeDashoffset: len }, { strokeDasharray: `${len}`, strokeDashoffset: 0 }],
+          { duration: 420, delay: 120 + j * 60, easing: CURVE.outQuart, fill: "backwards" }));
+      });
+      const t0 = performance.now();
+      const count = (now) => {
+        if (finished) return;
+        const u = Math.min(1, (now - t0) / 520);
+        input.value = Math.round(amount * (1 - (1 - u) ** 3));
+        if (u < 1) requestAnimationFrame(count);
+        else renderTotal(draft.steps.slice(0, k + 1));
+      };
+      requestAnimationFrame(count);
+    });
+    t += 620;
+  });
+  at(t + 200, () => { status.textContent = `Planned · ${plan.map((p) => p.skill).join(" · ")}`; });
+  at(t + 1600, finish);
+  return done;
 }
 
 function showError(msg) {

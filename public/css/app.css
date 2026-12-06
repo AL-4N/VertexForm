@@ -1502,3 +1502,6 @@ h2.label .dim { color: var(--text-faint); }
 .routine strong { font-family: var(--display); font-size: 1.05rem; font-weight: 600; letter-spacing: -.01em; }
 .routine p { margin-top: .35rem; font-family: var(--mono); font-size: .62rem; font-weight: 600; letter-spacing: .1em; line-height: 1.7; text-transform: uppercase; color: var(--text-dim); }
 @media (max-width: 480px) { .step-pic { display: none; } }
+
+/* Plan my next unlocks writing the routine (ui/workouts.js buildIn): what it is doing, in mono. */
+.plan-status { margin: 0 0 .7rem; min-height: 1.5em; font: 600 .7rem/1.5 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--lime, #c6ef4e); }

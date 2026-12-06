@@ -26,6 +26,7 @@ import { angleMark } from "../figures/annotate.js";
 import { gradeColor, gradeLetter } from "../grade.js";
 import { $, showScreen, toast, confirmAction } from "./components.js";
 import { glide } from "./segmented.js";
+import { disintegrate, restore, snapshot, genie } from "./vanish.js";
 
 const VIEW_W = 600, VIEW_H = 400;
 const f1 = (n) => n.toFixed(1);
@@ -276,6 +277,17 @@ async function toggleSave(clip) {
   toast(clip.saved ? "Rep saved" : `Removed from saved. ${daysLeft(clip) > 0 ? `Deleted in ${daysLeft(clip)} days.` : "Deleted next time the app opens."}`);
 }
 
+/** A picture of a player's rep as it stands, on the colour behind it (for genie). */
+function shotOf(host) {
+  const svg = host.querySelector(".rp-a");
+  let bg = null;
+  for (let n = svg; n && !bg; n = n.parentElement) {
+    const c = getComputedStyle(n).backgroundColor;
+    if (c && c !== "transparent" && !/rgba\(.*,\s*0\)$/.test(c)) bg = c;
+  }
+  return snapshot(svg, bg);
+}
+
 /* ── Results card ──────────────────────────────────────── */
 
 let cardPlayer = null;
@@ -310,8 +322,10 @@ export function renderReplayCard(clips) {
   };
   $("#res-replay-info").onclick = async (e) => {
     if (!e.target.closest("[data-save]")) return;
+    const shot = clips[pick].saved ? null : await shotOf($("#res-player"));
     await toggleSave(clips[pick]);
     draw();
+    if (shot) await genie(shot, strip.querySelector(`[data-k="${pick}"]`), { source: $("#res-player .rp-a") });
   };
 }
 
@@ -381,11 +395,23 @@ async function renderReplays(selectId = null) {
     if (b) renderReplays(b.dataset.id);
   };
   $("#replays-info").onclick = async (e) => {
-    if (e.target.closest("[data-save]")) { await toggleSave(current); renderReplays(current.id); return; }
+    if (e.target.closest("[data-save]")) {
+      // Keeping it: the replay pours into the thumbnail it's kept as (vanish.js genie).
+      const shot = current.saved ? null : await shotOf($("#replays-player"));
+      await toggleSave(current);
+      await renderReplays(current.id);
+      if (shot) await genie(shot, document.querySelector(`#replays-saved [data-id="${current.id}"] .saved-thumb`), { source: $("#replays-player .rp-a") });
+      return;
+    }
     if (e.target.closest("[data-del]") && (await confirmAction("Delete this replay for good? This can't be undone.", { yes: "Delete replay", danger: true }))) {
+      // Gone for good: the skeleton comes apart into its points (vanish.js disintegrate).
+      const svgA = $("#replays-player .rp-a");
+      screenPlayer.stop();                       // hold the pose it breaks up from
+      await disintegrate(svgA);
       await removeClip(current.id);
       toast("Replay deleted");
-      renderReplays();
+      await renderReplays();
+      restore(svgA);
     }
   };
 }

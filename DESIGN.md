@@ -111,6 +111,23 @@ its exact colour):
   routine's real totals in mono ("3 EXERCISES · 20 REPS · 60 S HELD · 2
   RESTS OF 2 MIN"), updated as you type. Saved routines are ruled entries,
   their steps in mono. Figures hide on phones (480 px and down).
+  **"Plan my next unlocks" writes the routine in front of you** (Dec
+  2026, `buildIn`): the name types itself, the sheet waits with its
+  numbered lines empty, then each step is written across its row piece by
+  piece (figure drawing, choice, amount counting up), the totals growing
+  as it lands, under a lime mono line saying what it's doing ("STEP 2 OF
+  3 · DEAD HANG × 30 SECONDS · FOR DEAD HANG"). It's the real plan from
+  `unlockRoutine`; any click or key finishes it at once.
+- **Kept and lost** (`ui/vanish.js`, Dec 2026). Deleting for good comes
+  apart: a lime cut crosses the thing and it breaks into points behind it
+  that drift off and fade. A replay breaks into points along its own
+  bones in its grade colour (the body turning back into tracking data), a
+  routine into dust in its text colours. Only for deletions that can't be
+  undone. Keeping a rep pours it into the thumbnail it's kept as: it bends
+  into a funnel (far edge full size, near edge pinched to the thumbnail),
+  then slides down it slice by slice, nearest first; the thumbnail settles
+  with a flash. Canvas overlays for under a second; reduced motion skips
+  both.
 - Buttons: on hover a circle of ink grows from where the pointer came in
   until it fills the button, and shrinks back toward where it left
   (`js/ui/hover-fill.js` + `.btn::before` clip-path). Every button fills
