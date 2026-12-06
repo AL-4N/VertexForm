@@ -16,7 +16,7 @@
  * and old ones are deleted on activate. Updates are never stuck.
  */
 
-const VERSION = "eb8675e9c5c0";
+const VERSION = "475f57a50e3c";
 const PRECACHE = [
   "./",
   "404.html",
@@ -108,6 +108,7 @@ const PRECACHE = [
   "js/site/coach-lines.js",
   "js/site/coach.js",
   "js/site/depth-field.js",
+  "js/site/ex-facts.js",
   "js/site/ex-ring.js",
   "js/site/expop.js",
   "js/site/faq.js",

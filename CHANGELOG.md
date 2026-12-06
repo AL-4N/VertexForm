@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.36.0 — 2026-12-06
+
+### Turn a card over
+- On the homepage's exercise ring, click one of the thirteen smaller cards
+  and it turns over to show what VertexForm measures for that exercise:
+  what it's scored on, what it flags and the skills it counts toward, with
+  buttons to train it or read its full plate. Esc or the turn-back button
+  flips it back.
+
 ## 2.35.0 — 2026-12-06
 
 ### The trainer shows what it's doing

@@ -649,6 +649,15 @@ The stick figures (`js/figures/`) are the main visual. Keep them consistent:
   front card follows your hand; let go mid-swing and it keeps that speed,
   slows on friction and settles a card at the front. A drag never counts
   as a click; holding still before letting go throws nothing.
+  **The small cards turn over** (Dec 2026): click one of the thirteen
+  and it comes to the front, grows a little and turns on its vertical
+  axis like a part turned over to read its label. The back is a spec
+  plate in the library's language: FIG number, name, view and kind in
+  mono, then ruled rows of what the engine scores, what it flags and the
+  skills it counts toward (generated from the trainer's code,
+  `site/ex-facts.js`), with Train and the library plate. A turn-back
+  button, Esc, a click on the plate, scrolling on or a drag turn it back;
+  one at a time.
 - **Section rules** (`site/sections.js`): each section opens like the
   hero's instrument: "N°01" and the section name in mono on the left, a
   hairline that the scroll draws across as the section arrives, ending in

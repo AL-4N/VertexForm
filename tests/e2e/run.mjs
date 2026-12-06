@@ -263,6 +263,21 @@ await test("Site: the exercise ring turns, and a card opens its exercise in 3D",
   await page.click(".ex-ring-item .ex-card .ex-open");
   await page.waitForSelector("#ex-pop[open]", { timeout: 5000 });
   await page.keyboard.press("Escape");
+  await page.waitForSelector("#ex-pop[open]", { state: "detached", timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(600);
+  // A small card turns over to its spec plate (from ex-facts.js) instead of leaving the page; Esc turns it back.
+  await page.focus('.ex-ring-mini[href$="#ex-pike"]');
+  await page.waitForTimeout(1200);
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(400);
+  const back = await page.evaluate(() => ({
+    url: location.pathname, flipped: !!document.querySelector(".ex-ring-item.flipped"), focus: document.activeElement?.textContent,
+    scored: document.querySelector(".flipped .ex-back dd")?.textContent, train: document.querySelector(".flipped .ex-back-go a")?.getAttribute("href"),
+  }));
+  assert(back.url.endsWith("index.html") && back.flipped && back.focus === "Train" && back.scored && back.train === "app.html#train-pike", `card flip: ${JSON.stringify(back)}`);
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(200);
+  assert(!(await page.evaluate(() => document.querySelector(".ex-ring-item.flipped"))), "Esc didn't turn the card back");
 });
 
 await test("Site: the calibration intro plays once, then hands over to the hero", async (make) => {

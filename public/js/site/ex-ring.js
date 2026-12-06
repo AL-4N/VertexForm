@@ -9,6 +9,14 @@
  * your hand; let go mid-swing and it keeps that speed, slows on friction
  * and settles a card at the front (a drag never counts as a click).
  *
+ * The thirteen smaller cards turn over: click one and it comes to the
+ * front and flips like a part turned over to read its label, the back a
+ * spec plate of what the engine does with that exercise (what it's scored
+ * on, what it flags, the skills it counts toward; ex-facts.js, generated
+ * from the trainer's code) with Train and the library plate. Esc, the
+ * turn-back button, a click on the plate, scrolling on or a drag turn it
+ * back. Cmd/Ctrl-click still opens the plate in a new tab.
+ *
  * The cards are the page's own: the five exercise cards (clicking opens
  * the 3D popup, expop.js) and the small figures of the other thirteen
  * (each a link to its plate in the library), moved into the ring. On a
@@ -25,6 +33,7 @@ import { onScroll } from "./scroll-progress.js";
 import { onBudget } from "./budget.js";
 import { reducedMotion } from "../ui/motion.js";
 import { renderPictos } from "../figures/pictos.js";
+import { FACTS } from "./ex-facts.js";
 
 const TILT = 12 * (Math.PI / 180);   // the ring leans toward you: the front of it lower
 const AUTO = 0.05;                   // radians a second, on its own
@@ -60,7 +69,14 @@ export function mountExerciseRing(section = document.getElementById("exercises")
       if (fig) { fig.removeAttribute("data-picto-plain"); fig.innerHTML = ""; }
     }
     card.style.setProperty("--fig", `"FIG ${String(i + 1).padStart(2, "0")}"`);
-    item.append(card);
+    const back = card.tagName === "A" && backOf(card, i);
+    if (back) {
+      const flip = document.createElement("div");
+      flip.className = "ex-flip";
+      flip.append(card, back);
+      card.setAttribute("aria-expanded", "false");
+      item.append(flip);
+    } else item.append(card);
     ring.append(item);
     return { item, card, name: (card.querySelector("h3") ?? card.querySelector("span:last-child"))?.textContent.trim() ?? "" };
   });
@@ -92,6 +108,51 @@ export function mountExerciseRing(section = document.getElementById("exercises")
   });
   ring.addEventListener("focusout", () => { st.focus = null; });
 
+  // Turning a small card over (only one at a time).
+  let flipped = null, flipScroll = 0;
+  function flip(i) {
+    if (flipped === i) return;
+    unflip(false);
+    const { item, card } = items[i], back = item.querySelector(".ex-back");
+    flipped = i; flipScroll = st.scroll;
+    st.focus = i; st.spin = 0;                    // it comes to the front and stays there
+    item.classList.add("flipped");
+    card.setAttribute("aria-expanded", "true");
+    back.inert = false;
+    back.querySelector(".ex-back-go a").focus({ preventScroll: true });
+    card.inert = true;                            // after focus has left it
+    wake();
+  }
+  function unflip(refocus = true) {
+    if (flipped == null) return;
+    const { item, card } = items[flipped], back = item.querySelector(".ex-back");
+    const had = back.contains(document.activeElement);
+    flipped = null;
+    item.classList.remove("flipped");
+    card.inert = false;
+    card.setAttribute("aria-expanded", "false");
+    if (had) { if (refocus) card.focus({ preventScroll: true }); else document.activeElement.blur(); }
+    back.inert = true;
+    if (!refocus || !had) st.focus = null;
+    wake();
+  }
+  ring.addEventListener("click", (e) => {
+    const mini = e.target.closest(".ex-ring-mini");
+    if (mini) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;   // a new tab: the plate
+      e.preventDefault();
+      flip(items.findIndex((it) => it.card === mini));
+      return;
+    }
+    // A click on the plate itself (not its links) turns it back.
+    if (e.target.closest(".ex-back-turn") || (e.target.closest(".ex-back") && !e.target.closest("a"))) unflip();
+  });
+  ring.addEventListener("keydown", (e) => { if (e.key === "Escape" && flipped != null) { e.preventDefault(); unflip(); } });
+  addEventListener("pointerdown", (e) => { if (flipped != null && !items[flipped].item.contains(e.target)) unflip(false); }, true);
+  ring.addEventListener("focusout", (e) => {
+    if (flipped != null && e.relatedTarget && !items[flipped].item.contains(e.relatedTarget)) unflip(false);
+  });
+
   // Drag and flick: the ring follows your hand (an angle of dx / R puts the
   // front card under the pointer), then coasts on the speed you let go at.
   const stage = run.querySelector(".ex-ring-stage");
@@ -106,6 +167,8 @@ export function mountExerciseRing(section = document.getElementById("exercises")
     if (!drag.moved) {
       if (Math.abs(e.clientX - drag.x0) < 6) return;        // a click, so far
       drag.moved = true; st.dragging = true;
+      unflip(false);
+      st.focus = null;                                      // a card focused by a click or a popup no longer holds it
       stage.setPointerCapture(e.pointerId);
       stage.classList.add("grabbing");
     }
@@ -149,6 +212,7 @@ export function mountExerciseRing(section = document.getElementById("exercises")
     st.visible = b.visible;
     // How far through the pinned run (0 → 1) turns the ring.
     st.scroll = b.inside * SCROLL_TURN;
+    if (flipped != null && (!st.visible || Math.abs(st.scroll - flipScroll) > 0.3)) unflip(false);   // scrolled on
     if (st.visible && !st.raf) st.raf = requestAnimationFrame(frame);
   });
 
@@ -194,4 +258,29 @@ export function mountExerciseRing(section = document.getElementById("exercises")
     else st.last = 0;
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden && st.visible && !st.raf) st.raf = requestAnimationFrame(frame); });
+}
+
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+/** The back of a small card: its spec plate, from the trainer's own code (ex-facts.js). */
+function backOf(card, i) {
+  const id = new URL(card.href, location.href).hash.replace(/^#ex-/, "");
+  const f = FACTS[id];
+  if (!f) return null;
+  const back = document.createElement("div");
+  back.className = "ex-back";
+  back.inert = true;
+  const flags = f.flags.slice(0, 3).map(esc).join(", ") + (f.flags.length > 3 ? ` <span>+${f.flags.length - 3}</span>` : "");
+  const unlocks = f.unlocks.length ? f.unlocks.map(esc).join(", ") : "Not on a path yet";
+  back.innerHTML = `
+    <p class="ex-back-fig">FIG ${String(i + 1).padStart(2, "0")}</p>
+    <button type="button" class="ex-back-turn" aria-label="Turn the card back"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6.5a5 5 0 1 1 .9 5" /><path d="M3 2.8v3.9h3.9" /></svg></button>
+    <p class="ex-back-name">${esc(f.name)}<span>${f.tags.map(esc).join(" · ")}</span></p>
+    <dl>
+      <div><dt>Scored on</dt><dd>${f.scored.map(esc).join(", ")}</dd></div>
+      <div><dt>Flags</dt><dd>${flags}</dd></div>
+      <div><dt>${f.unlocks.length === 1 ? "Skill" : "Skills"}</dt><dd>${unlocks}</dd></div>
+    </dl>
+    <p class="ex-back-go"><a class="btn btn-grad btn-sm" href="app.html#train-${id}">Train</a><a class="btn btn-ghost btn-sm" href="${card.getAttribute("href")}">Plate</a></p>`;
+  return back;
 }
