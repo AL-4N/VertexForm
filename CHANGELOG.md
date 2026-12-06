@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.33.0 — 2026-12-06
+
+### The homepage responds to your hand
+- Jumping to a section from the menu now flies you through the tunnel of
+  tracking points behind the page: they streak past as lines, then settle.
+- The ring of exercises can be dragged: flick it and it keeps spinning,
+  slows down and stops with a card at the front.
+- Point at the Form Lab's figure and a drop of liquid follows your pointer,
+  showing what the tracker sees underneath: each joint's landmark number
+  and its position in the frame.
+- On phones, the rows of exercise cards curve round as you swipe them.
+- Fixed an error when a menu link jumped to the questions.
+
 ## 2.32.0 — 2026-12-05
 
 ### Coaching and training on one screen

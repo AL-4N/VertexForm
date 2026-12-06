@@ -9,6 +9,10 @@
  *                 measured in the distance; each faces a little to one side.
  *   the camera    flies forward through it as you scroll (the page scrolls
  *                 in) and leans toward the pointer, so it has parallax.
+ *   hyperspace    when it flies fast (a flick, or a menu link that jumps
+ *                 several scenes) every point streaks back toward you into
+ *                 a line as long as the speed, so a jump reads as travel
+ *                 through the tunnel; reading-speed scrolling stays points.
  *
  * Everything is additive and faint, so text over it stays crisp; points
  * fade in out of the distance and out as they pass the camera. Its own
@@ -95,6 +99,40 @@ export function mountDepthField() {
     bones.frustumCulled = false;
     scene.add(bones);
 
+    // Hyperspace: each point again as a line from where it is back toward
+    // the camera (+z), as long as the flight speed (uStretch, world units),
+    // bright at the point and gone at its tail. Off (not drawn) at rest.
+    const sp = [], se = [], st = [];
+    for (let i = 0; i < pts.length; i += 3) {
+      for (const end of [0, 1]) { sp.push(pts[i], pts[i + 1], pts[i + 2]); se.push(end); st.push(tone[i / 3]); }
+    }
+    const sg = new T.BufferGeometry();
+    sg.setAttribute("position", new T.Float32BufferAttribute(sp, 3));
+    sg.setAttribute("end", new T.Float32BufferAttribute(se, 1));
+    sg.setAttribute("tone", new T.Float32BufferAttribute(st, 1));
+    const sm = new T.ShaderMaterial({
+      uniforms: { uStretch: { value: 0 }, uFade: fadeU, uBright: { value: 0 } },
+      vertexShader: `attribute float end, tone; uniform float uStretch, uFade, uBright; varying float vA; varying float vT; ${fade}
+        void main() {
+          vec3 p = position; p.z += end * uStretch;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+          float d = -(modelViewMatrix * vec4(position, 1.0)).z;      // the point's own distance, so both ends fade alike
+          vA = fade(d) * (1.0 - end) * uBright * uFade * (tone > 1.0 ? 0.6 : 0.45);
+          vT = tone;
+        }`,
+      fragmentShader: `varying float vA; varying float vT;
+        void main() {
+          vec3 c = vT > 1.0 ? vec3(0.78, 0.94, 0.31) : mix(vec3(0.55, 0.66, 0.9), vec3(0.7, 0.95, 0.85), vT);
+          gl_FragColor = vec4(c, vA);
+        }`,
+      blending: T.AdditiveBlending, transparent: true, depthWrite: false, depthTest: false,
+    });
+    const streaks = new T.LineSegments(sg, sm);
+    streaks.frustumCulled = false;
+    streaks.visible = false;
+    scene.add(streaks);
+    let lastZ = null, speed = 0;
+
     // Where the camera wants to be: forward with the scroll, toward the pointer.
     const want = { z: 0, x: 0, y: 0 }, at = { z: 0, x: 0, y: 0 };
     let ptr = { x: 0, y: 0 };
@@ -113,10 +151,21 @@ export function mountDepthField() {
       for (const key of ["z", "x", "y"]) at[key] += (want[key] - at[key]) * k;
       cam.position.set(at.x, at.y, at.z + 4);
       cam.lookAt(at.x * 0.35, at.y * 0.35, at.z - 20);
+      // Flight speed (world units a second, forward positive), eased so a
+      // jump builds up and dies away; below a reading pace nothing streaks.
+      const v = lastZ === null || dt <= 0 ? 0 : (lastZ - at.z) / dt;
+      lastZ = at.z;
+      speed += (v - speed) * Math.min(1, dt * 8);
+      const fast = reduced ? 0 : Math.max(0, Math.abs(speed) - 10);
+      const len = Math.min(16, fast * 0.32) * Math.sign(speed);
+      sm.uniforms.uStretch.value = len;
+      sm.uniforms.uBright.value = Math.min(1, fast / 20);
+      streaks.visible = Math.abs(len) > 0.05;
+      if (window.__vfHyper) window.__vfHyper.push(+speed.toFixed(1));
       const f = fadeU.value;
       fadeU.value = reduced ? fadeWant : f + (fadeWant - f) * Math.min(1, dt * 3);
       if (Math.abs(fadeU.value - fadeWant) < 0.01) fadeU.value = fadeWant;
-      return !reduced && (fadeU.value !== fadeWant || Math.abs(want.z - at.z) > 0.01 || Math.abs(want.x - at.x) > 0.001 || Math.abs(want.y - at.y) > 0.001);
+      return !reduced && (streaks.visible || fadeU.value !== fadeWant || Math.abs(want.z - at.z) > 0.01 || Math.abs(want.x - at.x) > 0.001 || Math.abs(want.y - at.y) > 0.001);
     };
   });
 }

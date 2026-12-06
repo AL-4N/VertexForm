@@ -465,6 +465,11 @@ The stick figures (`js/figures/`) are the main visual. Keep them consistent:
   scroll (the page scrolls in) and leans toward the pointer. Points fade
   in out of the distance and out as they near; sparse in the middle where
   the words are. Wide screens; still with reduced motion.
+  **Hyperspace** (Dec 2026): when the camera flies fast (a flick, or a
+  menu link that jumps several scenes) every point streaks back toward
+  you into a line as long as the speed, brightest at the point, so a jump
+  reads as travel through the tunnel; reading-pace scrolling stays
+  points. Gone at budget level 2 with the rest of the field.
 - **The hero is an instrument** (wide screens, `index.html` + `site.css`):
   full screen, its corners spreading with the screen up to 1680 px (the
   homepage header lines up with them; everything below keeps the 1200 px
@@ -623,7 +628,10 @@ The stick figures (`js/figures/`) are the main visual. Keep them consistent:
   of the ring fades behind the heading. The five main cards open their 3D
   popup; the other thirteen link to their plate in the library. A mono
   reading names the card at the front. Narrow screens and reduced motion
-  keep the grid.
+  keep the grid. **It has weight** (Dec 2026): drag it sideways and the
+  front card follows your hand; let go mid-swing and it keeps that speed,
+  slows on friction and settles a card at the front. A drag never counts
+  as a click; holding still before letting go throws nothing.
 - **Section rules** (`site/sections.js`): each section opens like the
   hero's instrument: "N°01" and the section name in mono on the left, a
   hairline that the scroll draws across as the section arrives, ending in
@@ -636,6 +644,15 @@ The stick figures (`js/figures/`) are the main visual. Keep them consistent:
 - **Reaching an A in the Form Lab** (`site/lab.js`): the moment your
   sliders take the score from below 90 into an A, the number stamps down,
   and a green ring shocks out.
+- **The tracker's lens** (`site/lab-lens.js`, Dec 2026, fine pointers):
+  point at the Form Lab's figure and a drop of liquid follows the pointer,
+  showing what the tracker sees under it instead of the coach's drawing:
+  each joint as its MediaPipe landmark number (25 the near knee, 26 the
+  far one), its position in the frame as the 0 to 1 numbers the engine
+  reads, the bones as dashed links, on a dark grid with a lime edge. The
+  drop is four circles chasing the pointer at different speeds merged by a
+  goo filter, so it stretches when you move fast and pulls back round when
+  you stop. Every number is measured from the figure on screen.
 - **The story hands over**: as "How it works" ends, its pinned scene shrinks
   back and fades while the next section comes up. **The hero's scroll cue**
   is a short gradient line that empties as you scroll out (wide screens).
@@ -717,7 +734,11 @@ The stick figures (`js/figures/`) are the main visual. Keep them consistent:
   light) and the headline sits over the foot of its stage on a fade; at
   620 px and below the exercise cards and the smaller exercise figures
   are rows you swipe, snapping card by card, edge to edge,
-  the next card peeking in. The homepage is about 3,000 px shorter on a
+  the next card peeking in, and the rows bend round a cylinder (Dec 2026,
+  the phone's version of the exercise ring): each card turns away and
+  dims toward the edges and lies flat where it snaps, a scroll-driven
+  animation on the row's own scroll (nothing on the main thread; flat
+  where the browser lacks it). The homepage is about 3,000 px shorter on a
   phone.
 - Phones (480px and down) in the trainer: header buttons never wrap (the
   title wraps and centres; a row of actions drops below it), option rows

@@ -14,6 +14,7 @@ import { gradeColor, gradeLetter } from "../grade.js";
 import { slide, spring, EASE } from "../ui/motion.js";
 import { stamp } from "../ui/flair.js";
 import { voice, configureVoice } from "../voice.js";
+import { mountLabLens } from "./lab-lens.js";
 
 /**
  * Drawing-board marks for one pose: the measured angle as a protractor,
@@ -41,6 +42,7 @@ const same = (a, b) => Object.keys(a).every((k) => Math.round(a[k]) === Math.rou
 
 export function mountLab(root) {
   const svg = root.querySelector(".lab-svg");
+  const lens = mountLabLens(root.querySelector(".lab-stage"), svg);   // point at the figure: the tracker's view
   const tabs = [...root.querySelectorAll("[data-lab-ex]")];
   const q = (k) => root.querySelector(`[data-l="${k}"]`);
   const ui = {
@@ -112,6 +114,7 @@ export function mountLab(root) {
       <ellipse cx="300" cy="330" rx="260" ry="190" fill="url(#lab-glow)"/>
       ${figureMarkup(s, { color: c, floor: { x0: 24, x1: 576 }, guide: lab.guide?.(s), guideColor: "#eef1fb" })}
       ${annotations(id, s, lab, view, score, cue, focus, note)}`;
+    lens?.update(s, view);
 
     ui.score.textContent = score;
     ui.letter.textContent = gradeLetter(score);

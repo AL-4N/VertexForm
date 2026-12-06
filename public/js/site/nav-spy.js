@@ -61,7 +61,10 @@ export function mountNavSpy() {
 
   const update = (s = scrollState()) => {
     const gliding = document.documentElement.dataset.gliding;
-    if (gliding) show(links.findIndex((a) => a.hash === gliding), Math.max(0, railLinks.findIndex((a) => a.hash === gliding)));
+    if (gliding) {
+      const i = links.findIndex((a) => a.hash === gliding);     // -1: a section the header doesn't link (the questions)
+      show(i < 0 ? null : i, Math.max(0, railLinks.findIndex((a) => a.hash === gliding)));
+    }
     else show(whereAmI(s), railWhere(s));
   };
   onScroll(update);

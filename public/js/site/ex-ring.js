@@ -5,7 +5,9 @@
  * through it and the scroll turns the ring; it also turns slowly on its
  * own, pauses while the pointer is on a card, and a card that gets
  * keyboard focus turns to the front. A reading under the ring names the
- * card at the front.
+ * card at the front. It has weight: drag it sideways and it turns with
+ * your hand; let go mid-swing and it keeps that speed, slows on friction
+ * and settles a card at the front (a drag never counts as a click).
  *
  * The cards are the page's own: the five exercise cards (clicking opens
  * the 3D popup, expop.js) and the small figures of the other thirteen
@@ -41,7 +43,7 @@ export function mountExerciseRing(section = document.getElementById("exercises")
   run.className = "ex-ring-run";
   run.innerHTML = `<div class="ex-ring-stage"><div class="ex-ring"></div>
     <p class="ex-ring-read" aria-hidden="true"><span class="ex-ring-n">01</span> / <span class="ex-ring-of"></span> <b class="ex-ring-name"></b></p>
-    <p class="ex-ring-hint" aria-hidden="true">Scroll to turn · Click a card</p></div>`;
+    <p class="ex-ring-hint" aria-hidden="true">Scroll or drag to turn · Click a card</p></div>`;
   const ring = run.querySelector(".ex-ring");
   const centre = document.createElement("div");
   centre.className = "ex-ring-centre";
@@ -70,7 +72,7 @@ export function mountExerciseRing(section = document.getElementById("exercises")
   run.querySelector(".ex-ring-of").textContent = String(items.length).padStart(2, "0");
 
   const N = items.length;
-  const st = { auto: 0, scroll: 0, shown: 0, hover: false, focus: null, visible: false, raf: 0, last: 0, R: 600, front: -1 };
+  const st = { auto: 0, scroll: 0, shown: 0, hover: false, focus: null, visible: false, raf: 0, last: 0, R: 600, front: -1, spin: 0, dragging: false };
   const readN = run.querySelector(".ex-ring-n"), readName = run.querySelector(".ex-ring-name");
   // The frame budget (budget.js): from level 2 the ring stops turning on its
   // own (the scroll still turns it), and its loop rests once it settles.
@@ -90,6 +92,57 @@ export function mountExerciseRing(section = document.getElementById("exercises")
   });
   ring.addEventListener("focusout", () => { st.focus = null; });
 
+  // Drag and flick: the ring follows your hand (an angle of dx / R puts the
+  // front card under the pointer), then coasts on the speed you let go at.
+  const stage = run.querySelector(".ex-ring-stage");
+  let drag = null, dragged = false;
+  stage.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || !e.isPrimary) return;
+    drag = { id: e.pointerId, x0: e.clientX, x: e.clientX, t: e.timeStamp, v: 0, moved: false };
+    st.spin = 0;
+  });
+  stage.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.moved) {
+      if (Math.abs(e.clientX - drag.x0) < 6) return;        // a click, so far
+      drag.moved = true; st.dragging = true;
+      stage.setPointerCapture(e.pointerId);
+      stage.classList.add("grabbing");
+    }
+    const dt = Math.max(4, e.timeStamp - drag.t) / 1000, da = (e.clientX - drag.x) / st.R;
+    st.auto += da;
+    drag.v = drag.v * 0.55 + (da / dt) * 0.45;              // radians a second, smoothed over the last few moves
+    drag.x = e.clientX; drag.t = e.timeStamp;
+    wake();
+  });
+  const release = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (drag.moved) {
+      // Held still before letting go: no throw.
+      st.spin = e.timeStamp - drag.t > 90 ? 0 : Math.max(-5, Math.min(5, drag.v));
+      dragged = true;
+      setTimeout(() => { dragged = false; }, 0);              // swallow the click this pointerup makes
+      stage.classList.remove("grabbing");
+      if (!st.spin) settle();
+    }
+    drag = null; st.dragging = false;
+    wake();
+  };
+  stage.addEventListener("pointerup", release);
+  stage.addEventListener("pointercancel", release);
+  stage.addEventListener("click", (e) => { if (dragged) { e.preventDefault(); e.stopPropagation(); } }, true);
+  ring.addEventListener("dragstart", (e) => e.preventDefault());   // links would start a native drag
+  /** Put the card nearest the front exactly at the front (the ring eases there). */
+  function settle() {
+    let off = Infinity;
+    for (let i = 0; i < N; i++) {
+      const th = st.auto + st.scroll + (i * 2 * Math.PI) / N;
+      const o = Math.atan2(Math.sin(th), Math.cos(th));
+      if (Math.abs(o) < Math.abs(off)) off = o;
+    }
+    st.auto -= off;
+  }
+
   onScroll((s) => {
     const b = s.sections.exercises;
     if (!b) return;
@@ -103,7 +156,13 @@ export function mountExerciseRing(section = document.getElementById("exercises")
     st.raf = 0;
     const dt = st.last ? Math.min(0.05, (now - st.last) / 1000) : 1 / 60;
     st.last = now;
-    if (!st.hover && st.focus == null && !still) st.auto += AUTO * dt;
+    if (!st.hover && st.focus == null && !still && !st.dragging && !st.spin) st.auto += AUTO * dt;
+    // A throw: the speed you let go at, slowed by friction, then a card settles at the front.
+    if (st.spin) {
+      st.auto += st.spin * dt;
+      st.spin *= Math.exp(-dt * 1.4);
+      if (Math.abs(st.spin) < 0.1) { st.spin = 0; settle(); }
+    }
     let want = st.auto + st.scroll;
     if (st.focus != null) {
       // Turn the shortest way to put the focused card at the front (angle 0).
@@ -112,7 +171,7 @@ export function mountExerciseRing(section = document.getElementById("exercises")
       want = st.shown - off;
       st.auto = want - st.scroll;
     }
-    st.shown += (want - st.shown) * (1 - Math.exp(-dt * 6));   // (no spin blur here: the scroll turns this ring fast, and blurring 18 3D cards each frame stuttered)
+    st.shown += (want - st.shown) * (1 - Math.exp(-dt * (st.dragging ? 22 : 6)));   // under the hand it follows closely   // (no spin blur here: the scroll turns this ring fast, and blurring 18 3D cards each frame stuttered)
     const R = st.R;
     let best = -Infinity, front = 0;
     items.forEach(({ item }, i) => {
@@ -130,7 +189,7 @@ export function mountExerciseRing(section = document.getElementById("exercises")
       readN.textContent = String(front + 1).padStart(2, "0");
       readName.textContent = items[front].name;
     }
-    const settled = still && st.focus == null && Math.abs(want - st.shown) < 1e-4;
+    const settled = still && st.focus == null && !st.spin && !st.dragging && Math.abs(want - st.shown) < 1e-4;
     if (st.visible && !document.hidden && !settled) st.raf = requestAnimationFrame(frame);
     else st.last = 0;
   }

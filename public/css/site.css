@@ -611,7 +611,7 @@ body::after {
 .picto-near polyline, .picto-far polyline { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .picto-far polyline { opacity: .4; }
 /* Figures drawn in light, like the 3D one: each stroke glows in its own colour (#fig-glow in the page's SVG defs). */
-.picto-near, .picto-far, .mini-plates svg g, .lab-stage svg polyline, .lab-stage svg circle { filter: url(#fig-glow); }
+.picto-near, .picto-far, .mini-plates svg g, .lab-svg polyline, .lab-svg circle { filter: url(#fig-glow); }
 .picto-near circle { fill: var(--surface); stroke-width: 4.5; vector-effect: non-scaling-stroke; }
 .ex-body { padding: 1.1rem 1.35rem 1.4rem; }
 .ex-title { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .55rem; }
@@ -772,6 +772,17 @@ body::after {
 .lab-stage { position: relative; display: flex; align-items: center; border-radius: var(--r-lg); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
 .lab-stage::after { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--lab); transition: background .25s; }
 .lab-svg { display: block; width: 100%; height: auto; }
+/* The tracker's lens over the figure (site/lab-lens.js): a liquid drop that
+   follows the pointer and shows the landmarks the engine reads under it. */
+.lab-lens { position: absolute; pointer-events: none; overflow: visible; }
+.lab-lens .lens-link { stroke: #a6aecb; stroke-width: 1.3; stroke-dasharray: 4 4; opacity: .7; }
+.lab-lens .lens-pt { fill: #060a17; stroke: #c6ef4e; stroke-width: 1.6; }
+.lab-lens .lens-pt.far { stroke-opacity: .45; }
+.lab-lens .lens-face { fill: none; stroke: #a6aecb; stroke-width: 1.2; stroke-dasharray: 2 3; }
+.lab-lens .lens-n { font: 600 11px var(--mono); fill: #eef1fb; letter-spacing: .06em; text-transform: uppercase; }
+.lab-lens .lens-n.far { fill: #a6aecb; }
+.lab-lens .lens-xy { font: 500 10px var(--mono); fill: #808aac; font-variant-numeric: tabular-nums; }
+.lab-lens .lens-tag { font: 600 10px var(--mono); fill: #c6ef4e; letter-spacing: .16em; }
 .lab-score { position: absolute; top: 1rem; left: 1.2rem; display: flex; align-items: baseline; gap: .45rem; }
 .lab-num { font-family: var(--display); font-weight: 800; font-size: clamp(2.6rem, 5vw, 3.6rem); line-height: 1; color: var(--lab); font-variant-numeric: tabular-nums; transition: color .2s; }
 .lab-letter { font-family: var(--display); font-weight: 700; font-size: 1.3rem; color: var(--text-dim); }
@@ -1306,7 +1317,9 @@ html.booting .boot::before, html.booting .boot::after, .boot.closing::before, .b
    tilted ring round the section heading, turned by the scroll and slowly
    on its own (wide screens, motion allowed; otherwise the grid stays). ── */
 .ex-ring-run { position: relative; height: 270vh; margin-top: -1rem; }
-.ex-ring-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; perspective: 2600px; perspective-origin: 50% 42%; }
+.ex-ring-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; perspective: 2600px; perspective-origin: 50% 42%; cursor: grab; touch-action: pan-y; }
+.ex-ring-stage.grabbing { cursor: grabbing; user-select: none; }
+.ex-ring-stage.grabbing * { cursor: grabbing; }
 .ex-ring { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
 .ex-ring-centre { position: absolute; left: 0; top: 0; width: min(700px, 56vw); transform: translate(-50%, -100%) translateZ(0); text-align: center; }
 .ring-on .ex-ring-centre .section-head { max-width: none; margin: 0; }
@@ -1548,4 +1561,19 @@ html.lean.scenes main > section[data-scene="after"] :is(.rise-ready, .lit-ready)
   .ex-grid::-webkit-scrollbar, .mini-plates::-webkit-scrollbar { display: none; }
   .ex-grid > .ex-card, .ex-grid > .ex-card.ex-wide { flex: 0 0 80vw; scroll-snap-align: start; border: 1px solid var(--line); }
   .mini-plates > li { flex: 0 0 42vw; scroll-snap-align: start; }
+}
+/* Phones: the swiped rows bend round a cylinder, the phone's version of the
+   wide screen's exercise ring. Each card turns with where it is in its row
+   (a scroll-driven animation on the row's own scroll, so nothing runs on the
+   main thread): flat where it snaps, turning away and dimming toward the
+   edges. Browsers without scroll-driven animations keep the flat row. */
+@supports (animation-timeline: view(inline)) {
+  @media (max-width: 620px) and (prefers-reduced-motion: no-preference) {
+    .ex-grid > .ex-card, .mini-plates > li { animation: vf-cylinder linear both; animation-timeline: view(inline); transform-origin: 50% 50%; }
+    @keyframes vf-cylinder {
+      0%   { transform: perspective(900px) rotateY(46deg) translateZ(-70px); opacity: .45; }
+      53%  { transform: perspective(900px) rotateY(0deg); opacity: 1; }
+      100% { transform: perspective(900px) rotateY(-46deg) translateZ(-70px); opacity: .45; }
+    }
+  }
 }
