@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.34.0 — 2026-12-06
+
+### Moving between pages
+- Going between the homepage, the exercise library, the guide, What's new
+  and Privacy now flies you through: the page you leave rushes past and the
+  next one comes up out of the distance. Opening the trainer still opens
+  as a circle.
+- In the exercise library, each figure is found like a camera finds you: a
+  viewfinder opens on it, then it's drawn in.
+
 ## 2.33.0 — 2026-12-06
 
 ### The homepage responds to your hand

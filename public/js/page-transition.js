@@ -19,7 +19,11 @@ export function mountPageTransitions() {
     if (!a || e.button !== 0) return;
     const url = new URL(a.href, location.href);
     if (url.origin !== location.origin || url.pathname === location.pathname) return;
-    try { sessionStorage.setItem("vf-vt", JSON.stringify({ x: Math.round(e.clientX), y: Math.round(e.clientY) })); } catch { /* fine */ }
+    // Into or out of the trainer: the circle. Between the reading pages
+    // (home, library, guide, what's new, privacy): a flight through them.
+    const trainer = (p) => /\/app(\.html)?$/.test(p);
+    const k = trainer(url.pathname) || trainer(location.pathname) ? "circle" : "fly";
+    try { sessionStorage.setItem("vf-vt", JSON.stringify({ x: Math.round(e.clientX), y: Math.round(e.clientY), k })); } catch { /* fine */ }
   }, true);
   if (native()) return;
   const body = document.body;

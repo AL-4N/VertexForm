@@ -30,10 +30,16 @@ document.addEventListener("DOMContentLoaded", () => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
       io.unobserve(e.target);
+      // The camera finds the figure: its frame opens out of the middle like a
+      // viewfinder (clip-path) while the corner brackets spread to the cell
+      // and dim (css/site.css .lib-fig.found), then the strokes draw in.
+      e.target.closest(".lib-fig")?.classList.add("found");
+      e.target.animate([{ clipPath: "inset(44% 44% round 14px)" }, { clipPath: "inset(0% 0% round 0px)" }],
+        { duration: 620, easing: CURVE.outExpo, fill: "backwards" });
       e.target.querySelectorAll("polyline").forEach((l, k) => {
         const len = l.getTotalLength?.() ?? 400;
         l.animate([{ strokeDasharray: `${len}`, strokeDashoffset: len }, { strokeDasharray: `${len}`, strokeDashoffset: 0 }],
-          { duration: 650, delay: 60 + k * 70, easing: CURVE.outQuart, fill: "backwards" });
+          { duration: 650, delay: 260 + k * 70, easing: CURVE.outQuart, fill: "backwards" });
       });
     }
   }, { rootMargin: "0px 0px -15% 0px" });

@@ -671,6 +671,16 @@ The stick figures (`js/figures/`) are the main visual. Keep them consistent:
   stutter. Hovering a link to the trainer pre-renders it (speculation
   rules), so the circle opens onto a page that's already there: the inline
   `pagereveal` script in each page's head + `css/transitions.css`.
+  **Between the reading pages** (home, library, guide, What's new,
+  Privacy; Dec 2026) it's a flight instead: the page you leave rushes
+  past you toward the point you clicked, growing and thinning out, while
+  the next comes up out of the distance, dim at first. You step into the
+  trainer, but move through the site. (`page-transition.js` stores which
+  kind with the click.)
+- **The library's figures are found by the camera** (`site/library.js`,
+  Dec 2026): as a plate reaches the screen its figure opens out of the
+  middle like a viewfinder (clip-path) while four lime corner brackets
+  spread to the cell and dim, then its strokes draw in.
 - **No custom cursor.** Tried twice in Oct 2026 and removed at the owner's
   request: the Mac pointer kept showing alongside it. Use the system pointer;
   `cursor: grab` on things you can drag.
